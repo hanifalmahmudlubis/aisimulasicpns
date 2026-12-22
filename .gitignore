@@ -3,3 +3,4 @@
 .vscode/
 *.log
 dump.rdb
+.env

@@ -1,0 +1,70 @@
+# Pengaturan dibaca dari .env di folder ini. Lihat docs/DEPLOYMENT_GUIDE.md.
+name: kisi
+
+x-app: &app
+  image: kisi-app
+  build: ./backend
+  env_file: .env
+  environment:
+    DB_HOST: postgres
+    REDIS_HOST: redis
+    LOG_CHANNEL: stderr
+  volumes:
+    - storage:/var/www/html/storage/app
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  restart: unless-stopped
+
+services:
+  web:
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - storage:/srv/app:ro
+    depends_on: [app]
+    restart: unless-stopped
+
+  app:
+    <<: *app
+
+  worker:
+    <<: *app
+    command: php artisan queue:work --max-time=3600
+    # Biarkan pembuatan soal AI (maksimum 330 detik) selesai sebelum dimatikan.
+    stop_grace_period: 6m
+
+  scheduler:
+    <<: *app
+    command: php artisan schedule:work
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:?isi di .env}
+      POSTGRES_USER: ${DB_USERNAME:?isi di .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?isi di .env}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  redis:
+  storage:
