@@ -1,10 +1,39 @@
 # Panduan Pengembangan
 
-## Prasyarat
+## Cara 1: Docker (disarankan, terutama di Windows)
 
-PHP 8.3 (`pdo_pgsql`, `redis`, `mbstring`, `gd`, `zip`), Composer 2, Node 22, PostgreSQL 14+, Redis 7. Atau hanya Docker.
+Butuh Git, [Docker Desktop](https://www.docker.com/products/docker-desktop/) yang sudah menyala, dan VS Code. Jalankan di terminal VS Code, dari akar repositori:
 
-## Menjalankan
+```bash
+cp backend/.env.example .env
+```
+```bash
+docker compose build
+```
+```bash
+docker compose run --rm --no-deps app php artisan key:generate --show
+```
+
+Buka `.env` di akar repositori. Tempel keluaran perintah terakhir ke `APP_KEY=` dan kunci dari <https://console.groq.com/keys> ke `GROQ_API_KEY=`. Lalu:
+
+```bash
+docker compose up -d
+```
+```bash
+docker compose exec app php artisan migrate --seed
+```
+
+Buka <http://localhost:8000>. Untuk berhenti: `docker compose down` (data tetap ada; `-v` menghapusnya).
+
+| Setelah mengubah | Jalankan |
+|---|---|
+| `backend/` | `docker compose up -d --build app worker scheduler` |
+| `frontend/` | `cd frontend`, `npm install`, `npm run dev`, lalu buka <http://localhost:5173> (butuh Node 22). Perubahan langsung tampil dan API tetap dari Docker |
+| `.env` | `docker compose up -d` |
+
+## Cara 2: tanpa Docker
+
+PHP 8.3 (`pdo_pgsql`, `redis`, `mbstring`, `gd`, `zip`), Composer 2, Node 22, PostgreSQL 14+, Redis 7.
 
 ```bash
 createdb cpns && createdb cpns_test
@@ -20,6 +49,8 @@ cd frontend && npm install && npm run dev
 ```
 
 `composer dev` menjalankan server API, worker antrean, dan scheduler sekaligus. Buka <http://localhost:5173>. Vite meneruskan `/api`, `/sanctum`, dan `/storage` ke port 8000, sehingga cookie bekerja tanpa CORS.
+
+## Akun contoh
 
 Akun contoh hanya dibuat saat `APP_ENV=local`:
 

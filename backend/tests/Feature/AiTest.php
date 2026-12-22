@@ -13,28 +13,25 @@ use App\Models\Question;
 use App\Models\Setting;
 use App\Models\Subcategory;
 use App\Models\User;
-use App\Services\Ai\AiClient;
 use App\Services\Ai\AiQuota;
-use GuzzleHttp\Handler\MockHandler;
-use GuzzleHttp\HandlerStack;
-use GuzzleHttp\Middleware;
-use GuzzleHttp\Psr7\Response;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
-/** Permintaan melewati SDK sungguhan; hanya jaringannya yang dipalsukan. */
+/** Hanya jaringan ke penyedia AI yang dipalsukan. */
 class AiTest extends TestCase
 {
     private User $user;
 
     private Subcategory $subcategory;
 
-    private array $sent = [];
-
     protected function setUp(): void
     {
         parent::setUp();
+        Http::preventStrayRequests();
+        Sleep::fake();
         $this->seedCatalog();
         $this->subcategory = Category::firstWhere('code', 'TWK')->subcategories()->first();
         foreach (range(1, 12) as $i) {
@@ -50,15 +47,26 @@ class AiTest extends TestCase
     private function fakeAi(string|array ...$replies): void
     {
         config(['cpns.ai.api_key' => 'uji']);
-        $responses = array_map(fn ($reply) => $reply === 'GAGAL' ? new Response(400, [], '{"type":"error","error":{"type":"invalid_request_error","message":"x"}}') : new Response(200, ['Content-Type' => 'application/json'], json_encode([
-            'id' => 'msg_1', 'type' => 'message', 'role' => 'assistant', 'model' => 'claude-opus-5-6',
-            'content' => [['type' => 'thinking', 'thinking' => '', 'signature' => 'x'], ['type' => 'text', 'text' => is_array($reply) ? json_encode($reply) : ltrim($reply, '!')]],
-            'stop_reason' => is_string($reply) && str_starts_with($reply, '!') ? 'refusal' : 'end_turn', 'stop_sequence' => null,
-            'usage' => ['input_tokens' => 100, 'output_tokens' => 50, 'cache_creation_input_tokens' => 20, 'cache_read_input_tokens' => 3],
-        ])), $replies);
-        $stack = HandlerStack::create(new MockHandler($responses));
-        $stack->push(Middleware::history($this->sent));
-        $this->app->instance(AiClient::class, new AiClient(['handler' => $stack]));
+        $sequence = Http::sequence();
+        foreach ($replies as $reply) {
+            match ($reply) {
+                'GAGAL' => $sequence->push(['error' => ['message' => 'x', 'type' => 'invalid_request_error']], 400),
+                'SIBUK' => $sequence->push(['error' => ['message' => 'x', 'type' => 'tokens']], 429, ['retry-after' => '2']),
+                'HABIS' => $sequence->push(['error' => ['message' => 'x', 'type' => 'tokens']], 429, ['retry-after' => '600']),
+                default => $sequence->push([
+                    'choices' => [['index' => 0, 'message' => ['role' => 'assistant', 'content' => is_array($reply) ? json_encode($reply) : ltrim($reply, '!')],
+                        'finish_reason' => is_string($reply) && str_starts_with($reply, '!') ? 'length' : 'stop']],
+                    'usage' => ['prompt_tokens' => 123, 'completion_tokens' => 50, 'total_tokens' => 173],
+                ]),
+            };
+        }
+        Http::fake(['api.groq.com/*' => $sequence]);
+    }
+
+    /** @return list<array> isi permintaan yang terkirim ke penyedia AI */
+    private function sent(): array
+    {
+        return Http::recorded()->map(fn ($pair) => $pair[0]->data())->all();
     }
 
     private function practice(): array
@@ -103,7 +111,7 @@ class AiTest extends TestCase
                 $response->assertForbidden()->assertJsonPath('code', 'session_not_finished');
             }
         }
-        $this->assertCount(0, $this->sent);
+        $this->assertCount(0, $this->sent());
     }
 
     public function test_sesi_lama_terkunci_saat_simulasi_lain_berjalan_atau_dijeda(): void
@@ -117,7 +125,7 @@ class AiTest extends TestCase
         }
         $this->postJson("/api/v1/exam-sessions/$exam/pause")->assertOk();
         $this->ask($old)->assertStatus(423);
-        $this->assertCount(0, $this->sent);
+        $this->assertCount(0, $this->sent());
     }
 
     public function test_soal_yang_sama_di_latihan_aktif_belum_boleh_dibahas(): void
@@ -145,25 +153,22 @@ class AiTest extends TestCase
 
     public function test_diskusi_mengirim_konteks_soal_tanpa_data_pribadi(): void
     {
-        $this->fakeAi('Karena **alasan pertama**.', 'Jawaban kedua.');
+        $this->fakeAi("Karena\u{202F}**alasan\u{200B} pertama**.", 'Jawaban kedua.');
         $id = $this->finishedPractice();
 
         $this->ask($id)->assertCreated()->assertJsonPath('data.role', 'assistant')->assertJsonPath('data.content', 'Karena **alasan pertama**.');
         $this->ask($id, 1, 'Lalu opsi lain?')->assertCreated();
 
-        $first = json_decode($this->sent[0]['request']->getBody(), true);
-        $second = json_decode($this->sent[1]['request']->getBody(), true);
-        $this->assertSame('claude-opus-5-6', $first['model']);
-        $this->assertSame('default', $first['fallbacks']);
-        $this->assertSame(['effort' => 'low'], $first['output_config']);
-        $this->assertStringContainsString('server-side-fallback-2026-07-01', $this->sent[0]['request']->getHeaderLine('anthropic-beta'));
-        $this->assertStringContainsString('RAHASIA-PEMBAHASAN', $first['messages'][0]['content']);
-        $this->assertStringContainsString('(kunci)', $first['messages'][0]['content']);
-        $this->assertSame(['user', 'assistant', 'user'], array_column($second['messages'], 'role'));
-        $this->assertSame($first['messages'][0], $second['messages'][0]); // Awalan sama agar cache penyedia terpakai.
-        foreach ($this->sent as $call) {
-            $this->assertStringNotContainsString($this->user->name, (string) $call['request']->getBody());
-            $this->assertStringNotContainsString($this->user->email, (string) $call['request']->getBody());
+        [$first, $second] = $this->sent();
+        $this->assertSame(['openai/gpt-oss-120b', 'low', false], [$first['model'], $first['reasoning_effort'], $first['include_reasoning']]);
+        $this->assertSame('Bearer uji', Http::recorded()[0][0]->header('Authorization')[0]);
+        $this->assertStringContainsString('RAHASIA-PEMBAHASAN', $first['messages'][1]['content']);
+        $this->assertStringContainsString('(kunci)', $first['messages'][1]['content']);
+        $this->assertSame(['system', 'user', 'assistant', 'user'], array_column($second['messages'], 'role'));
+        $this->assertSame(array_slice($first['messages'], 0, 2), array_slice($second['messages'], 0, 2)); // Awalan sama agar cache penyedia terpakai.
+        foreach ($this->sent() as $body) {
+            $this->assertStringNotContainsString($this->user->name, json_encode($body));
+            $this->assertStringNotContainsString($this->user->email, json_encode($body));
         }
 
         $this->assertDatabaseHas('ai_messages', ['role' => 'assistant', 'input_tokens' => 123, 'output_tokens' => 50]);
@@ -181,10 +186,21 @@ class AiTest extends TestCase
         $this->assertSame(0, AiMessage::count());
         $this->ask($id)->assertCreated();
         $this->ask($id)->assertStatus(429)->assertJsonPath('code', 'ai_quota');
-        $this->assertCount(3, $this->sent);
+        $this->assertCount(3, $this->sent());
 
         $this->travel(1)->days();
         $this->getJson("/api/v1/exam-sessions/$id/answers/1/discussion")->assertJsonPath('data.remaining_today', 3);
+    }
+
+    public function test_batas_per_menit_penyedia_dicoba_sekali_lagi_bila_pulihnya_cepat(): void
+    {
+        $this->fakeAi('SIBUK', 'Berhasil', 'HABIS');
+        $id = $this->finishedPractice();
+
+        $this->ask($id)->assertCreated();
+        Sleep::assertSlept(fn ($duration) => (int) $duration->totalSeconds === 2);
+        $this->ask($id)->assertStatus(503);
+        $this->assertCount(3, $this->sent());
     }
 
     public function test_analisis_hasil_dan_generator_admin_ikut_dibatasi(): void
@@ -231,7 +247,7 @@ class AiTest extends TestCase
 
         $this->postJson("/api/v1/exam-sessions/$id/insight")->assertOk()->assertJsonPath('data.insight', 'Analisis Anda.');
         $this->postJson("/api/v1/exam-sessions/$id/insight")->assertOk();
-        $this->assertCount(1, $this->sent);
+        $this->assertCount(1, $this->sent());
         $this->getJson("/api/v1/exam-sessions/$id/result")->assertJsonPath('data.insight', 'Analisis Anda.');
     }
 
@@ -243,7 +259,7 @@ class AiTest extends TestCase
         $this->postJson("/api/v1/exam-sessions/$id/submit")->assertOk();
         $this->postJson("/api/v1/exam-sessions/$id/insight")->assertOk();
 
-        $body = (string) $this->sent[0]['request']->getBody();
+        $body = json_encode($this->sent()[0]);
         $this->assertStringContainsString('Total minimal 286', $body);
         $this->assertStringNotContainsStringIgnoringCase('disabilitas', $body);
     }
@@ -296,9 +312,9 @@ class AiTest extends TestCase
         $this->assertSame([1, JobStatus::Done], [$generation->refresh()->created_count, $generation->status]);
         $question = $generation->questions()->sole();
         $this->assertSame([null, 'in_review', 'hard', 'ai'], [$question->owner_id, $question->status->value, $question->difficulty->value, $question->origin->value]);
-        $body = json_decode($this->sent[0]['request']->getBody(), true);
-        $this->assertSame('json_schema', $body['output_config']['format']['type']);
-        $this->assertStringContainsString('Tema arsip', $body['messages'][0]['content']);
+        $body = $this->sent()[0];
+        $this->assertSame(['json_schema', true], [$body['response_format']['type'], $body['response_format']['json_schema']['strict']]);
+        $this->assertStringContainsString('Tema arsip', $body['messages'][1]['content']);
     }
 
     public function test_kegagalan_generator_tercatat_dan_kuota_dihitung(): void

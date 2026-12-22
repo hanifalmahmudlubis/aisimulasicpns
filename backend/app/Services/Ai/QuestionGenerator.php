@@ -17,7 +17,8 @@ class QuestionGenerator
     /** Hasil yang nyaris menyalin soal yang sudah ada dibuang. */
     private const COPY_THRESHOLD = 0.8;
 
-    private const TIMEOUT = 280;
+    /** Dua percobaan harus selesai sebelum GenerateQuestions::$timeout. */
+    private const TIMEOUT = 150;
 
     private const DIFFICULTY = ['easy' => 'mudah', 'medium' => 'sedang', 'hard' => 'sulit'];
 

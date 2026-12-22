@@ -6,8 +6,6 @@
     "license": "proprietary",
     "require": {
         "php": "^8.3",
-        "anthropic-ai/sdk": "^1.24",
-        "guzzlehttp/guzzle": "^8.8",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.5",
         "laravel/tinker": "^3.0",

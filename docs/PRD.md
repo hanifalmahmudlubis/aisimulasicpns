@@ -182,4 +182,4 @@ Prioritas: **P0** wajib untuk rilis pertama, **P1** ikut rilis pertama bila wakt
 | A4 | Menutup celah menyontek | Gerbang AI juga aktif saat peserta menjalankan ujian *lain*, bukan hanya sesi yang sama |
 | A5 | "Semirip mungkin dengan CPNS 2026" | Format, submateri, dan tingkat kesulitan ditiru; isi soal **ditulis baru**. Tidak ada klaim soal resmi atau bocoran |
 | A6 | Skor kesiapan bisa menyesatkan | Bila simulasi terakhir belum memenuhi ambang batas, skor dibatasi maksimal 60 |
-| A7 | Penyedia AI tidak disebutkan | Claude API lewat SDK PHP resmi, dibungkus satu kelas agar mudah diganti |
+| A7 | Penyedia AI tidak disebutkan | Groq (`openai/gpt-oss-120b`) lewat klien HTTP Laravel, dibungkus satu kelas agar mudah diganti |

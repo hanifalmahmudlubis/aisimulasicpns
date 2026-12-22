@@ -4,8 +4,8 @@ return [
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
 
     'ai' => [
-        'api_key' => env('ANTHROPIC_API_KEY'),
-        'model' => env('AI_MODEL', 'claude-opus-5-6'),
+        'api_key' => env('GROQ_API_KEY'),
+        'model' => env('AI_MODEL', 'openai/gpt-oss-120b'),
     ],
 
     // Kelonggaran setelah waktu habis untuk latensi jaringan.

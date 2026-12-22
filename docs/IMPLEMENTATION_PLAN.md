@@ -9,7 +9,7 @@ Status: ⬜ belum, 🔄 berjalan, ✅ selesai dan terverifikasi.
 |---|---|---|
 | 1. Fondasi | Daftar, masuk, lihat katalog. Skema database lengkap | ✅ |
 | 2. Mesin ujian dan bank soal | Mengerjakan simulasi 110 soal sampai keluar nilai | ✅ |
-| 3. Hasil, analitik, dan AI | Pembahasan, kelemahan, kesiapan, rencana belajar, diskusi AI | ✅ kecuali panggilan ke AI sungguhan, belum dicoba karena belum ada kunci API |
+| 3. Hasil, analitik, dan AI | Pembahasan, kelemahan, kesiapan, rencana belajar, diskusi AI | ✅ termasuk panggilan sungguhan ke Groq |
 | 4. Panel admin | Mengelola seluruh isi platform tanpa menyentuh database | ✅ |
 | 5. Mutu dan rilis | Tes, audit keamanan dan tampilan, Docker, dokumen sesuai kode | ✅ |
 
@@ -47,7 +47,7 @@ flowchart LR
 |---|---|
 | Fitur | FR-01, FR-02, FR-03, katalog publik |
 | Berkas | `backend/database/migrations/*`, `backend/app/{Enums,Models,Policies}`, `AuthController`, `ProfileController`, `CatalogController`, `database/seeders/{Role,Catalog}Seeder`; `frontend/src/{lib,components/ui,app}`, halaman auth |
-| Dependensi baru | `laravel/sanctum`, `spatie/laravel-permission`, `anthropic-ai/sdk`, `openspout/openspout`, `dedoc/scramble` (dev) |
+| Dependensi baru | `laravel/sanctum`, `spatie/laravel-permission`, `openspout/openspout`, `dedoc/scramble` (dev) |
 | Database | Seluruh migrasi |
 | Tes | Daftar, masuk, salah sandi 5×, akun ditangguhkan, `role` diabaikan dari `PATCH /me`, reset sandi |
 

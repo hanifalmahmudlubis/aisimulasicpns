@@ -13,7 +13,7 @@ Platform latihan dan simulasi SKD CPNS dengan aturan [KepmenPANRB 674/2026](http
 ## Masalah yang diketahui
 
 - **Semua soal baru ditulis dan diperiksa oleh AI.** Belum ada ahli yang meninjau. Fakta pasal UUD 1945, tenggat pelaporan gratifikasi, dan kaidah EYD belum dicocokkan dengan naskah resminya. Tinjau dulu sebelum dipakai umum.
-- Diskusi, analisis, rencana belajar, dan pembuat soal AI diuji dengan jawaban tiruan, belum dengan `ANTHROPIC_API_KEY` sungguhan.
+- Keempat fitur AI sudah dicoba dengan Groq sungguhan, tetapi baru beberapa kali. Jawabannya bisa keliru; jangan setujui soal buatan AI tanpa memeriksanya. Batas akun Groq gratis kecil ([rinciannya](docs/ENVIRONMENT_CONFIGURATION.md#batas-akun-groq)).
 - Skor kesiapan adalah perkiraan buatan kami, belum dibandingkan dengan data kelulusan.
 - Pembahasan dikunci per akun. Orang yang memakai akun kedua saat ujian tetap bisa membukanya.
 - Aksesibilitas: pilihan jawaban pada soal bergambar hanya punya teks alternatif umum, rincian grafik hanya muncul lewat tetikus, dan belum dicoba dengan pembaca layar sungguhan.

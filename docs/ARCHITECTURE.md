@@ -14,7 +14,7 @@ flowchart LR
   W[Queue worker] --> R
   W --> P
   C[Scheduler<br/>tiap menit] --> F[Tutup ujian<br/>yang habis waktu] --> P
-  A -->|diskusi, analisis, rencana| L[Claude API]
+  A -->|diskusi, analisis, rencana| L[Groq API]
   W -->|buat soal| L
 ```
 

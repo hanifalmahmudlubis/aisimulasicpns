@@ -12,7 +12,8 @@ class ResultInsight
         Anda pembimbing belajar SKD CPNS. Dari data hasil peserta, tulis analisis dalam bahasa Indonesia, 120 sampai 180 kata.
 
         Susunan: satu paragraf tentang posisi peserta terhadap ambang batas, lalu daftar berisi dua atau tiga prioritas belajar beserta alasannya dari data, lalu satu langkah yang bisa dikerjakan hari ini.
-        Pakai hanya angka yang diberikan. Jangan menjanjikan kelulusan atau meramalkan hasil seleksi. Jangan menyalahkan peserta.
+        Langkah hari ini berupa latihan soal atau membaca pembahasan di aplikasi ini.
+        Pakai hanya angka yang diberikan. Target penguasaan bukan ambang batas nilai, jadi jangan disamakan. Jangan menyebut nomor undang-undang, pasal, buku, atau situs. Jangan menjanjikan kelulusan atau meramalkan hasil seleksi. Jangan menyalahkan peserta.
         Markdown sederhana tanpa judul, tabel, atau HTML.
         TXT;
 
