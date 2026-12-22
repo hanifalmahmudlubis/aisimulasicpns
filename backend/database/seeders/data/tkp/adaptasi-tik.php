@@ -1,0 +1,103 @@
+<?php
+
+// [kesulitan, soal, [5 opsi urut bobot 5,4,3,2,1], pembahasan]. Seeder yang mengacak urutan.
+return [
+    ['easy', 'Atasan meminta Anda menyusun draf sambutan dalam waktu singkat. Kantor mengizinkan penggunaan alat AI generatif untuk bahan yang tidak bersifat rahasia. Sambutan akan dibacakan pada acara resmi. Sikap Anda adalah...', [
+        'Memakai AI untuk kerangka awal, lalu memeriksa setiap fakta dan menyesuaikannya dengan konteks instansi.',
+        'Memakai AI untuk menyusun draf lengkap, memeriksa sebagian faktanya, lalu merapikan ejaan dan susunan kalimatnya.',
+        'Menyusun sambutan sendiri dari awal agar gayanya sesuai dengan atasan meskipun selesai mendekati batas waktu.',
+        'Mengambil sambutan tahun lalu, mengganti tanggal serta nama kegiatannya, lalu mengirimkannya kepada atasan.',
+        'Menyerahkan hasil AI apa adanya dan membiarkan atasan memeriksanya sendiri sebelum acara.',
+    ], 'Aspek yang diuji adalah pemanfaatan teknologi secara bijak. AI mempercepat kerangka, sedangkan kebenaran fakta dan kesesuaian isi tetap dijamin manusia. Memeriksa sebagian fakta masih menyisakan kemungkinan keliru di bagian lain. Menyusun sendiri dari awal aman, tetapi memboroskan waktu yang sempit. Sambutan lama belum tentu cocok dengan acara ini, dan hasil AI yang diserahkan apa adanya dapat memuat informasi keliru atas nama instansi.'],
+    ['hard', 'Rekan Anda hendak menempelkan daftar nama, alamat, dan diagnosis pasien ke layanan AI publik agar dibuatkan ringkasan cepat. Ringkasan dibutuhkan sore ini. Ia meminta pendapat Anda. Apa yang Anda lakukan?', [
+        'Mencegahnya, lalu membantu meringkas data itu dengan aplikasi kantor agar tetap selesai sore ini.',
+        'Mengingatkan bahwa data pasien bersifat rahasia dan memintanya membuat ringkasan secara manual.',
+        'Melaporkan rencana itu kepada atasan dan menyerahkan kepadanya keputusan tentang cara meringkas data tersebut.',
+        'Menyarankannya menghapus kolom nama, menempelkan sisa datanya ke layanan itu, lalu menghapus riwayat percakapan.',
+        'Membiarkannya karena ringkasan mendesak dan yang bertanggung jawab atas data itu adalah rekan Anda.',
+    ], 'Soal menguji keamanan data dan etika digital. Mencegah sambil membantu lewat aplikasi kantor melindungi pasien sekaligus memenuhi tenggat. Mengingatkan saja benar, tetapi rekan dibiarkan mengejar tenggat sendirian. Melapor ke atasan mencegah kebocoran, hanya saja melempar persoalan yang bisa Anda selesaikan saat itu juga. Menghapus kolom nama masih menyisakan alamat dan diagnosis yang dapat mengenali pasien, dan menghapus riwayat tidak menjamin data hilang.'],
+    ['easy', 'Seorang rekan senior kesulitan memakai aplikasi surat elektronik yang baru diterapkan sehingga sering meminta Anda mengirimkan suratnya. Ia sangat berpengalaman dalam urusan persuratan, sementara Anda juga memiliki pekerjaan sendiri. Sikap Anda adalah...', [
+        'Mendampinginya berlatih bertahap dengan panduan ringkas sampai ia mampu mengirim surat sendiri.',
+        'Menunjukkan cara mengirim surat setiap kali ia bertanya, sambil membiarkannya mencoba langkah yang mudah.',
+        'Membagikan tautan video panduan, memintanya belajar di waktu luang, dan menanyakan hasilnya pekan depan.',
+        'Mengirimkan suratnya setiap kali diminta karena cara itu paling cepat dan pekerjaan tidak tertunda.',
+        'Menyarankan atasan mengalihkan tugas persuratan rekan itu kepada pegawai yang lebih muda.',
+    ], 'Aspek yang diuji adalah membantu orang lain beradaptasi dengan teknologi. Pendampingan bertahap sampai mandiri menyelesaikan akar masalah. Menunjukkan saat ditanya membantu, tetapi tidak terarah sehingga ketergantungan bisa berlanjut. Video panduan membiarkan orang yang sedang kesulitan belajar sendirian. Mengirimkan suratnya terus-menerus melanggengkan masalah, sedangkan mengalihkan tugasnya menyingkirkan rekan dan menutup kesempatan belajar.'],
+    ['medium', 'Instansi Anda menerapkan aplikasi layanan terpadu sebagai bagian dari SPBE. Sebagian pegawai tetap memakai lembar kerja pribadi sehingga data tidak sinkron. Anda anggota tim. Pimpinan meminta laporan dari sistem terpadu. Apa yang Anda lakukan?', [
+        'Mencari tahu kendala rekan dalam memakai aplikasi dan membantu mereka memindahkan data ke sistem terpadu.',
+        'Memakai aplikasi terpadu secara konsisten untuk pekerjaan sendiri dan mengingatkan rekan dalam rapat tim.',
+        'Menyalin sendiri data dari lembar kerja rekan ke aplikasi setiap akhir pekan supaya laporan lengkap.',
+        'Mendata pegawai yang masih memakai lembar pribadi, lalu meminta atasan menjatuhkan sanksi kepada mereka.',
+        'Tetap memakai lembar kerja pribadi bersama rekan sampai aplikasi terpadu benar-benar sempurna.',
+    ], 'Soal menguji dukungan terhadap transformasi digital pemerintah. Memahami kendala dan membantu pemindahan data membuat sistem benar-benar dipakai. Memberi contoh dan mengingatkan itu baik, tetapi sebab keengganan tidak terjawab. Menyalin data rekan melengkapi laporan sementara membiarkan kebiasaan lama. Meminta sanksi sebelum tahu kendalanya menimbulkan perlawanan, dan menunggu aplikasi sempurna mempertahankan data yang terpecah.'],
+    ['medium', 'Anda menerima surel yang tampak dari unit TI, meminta Anda memasukkan kata sandi lewat tautan agar akun tidak diblokir hari ini. Alamat pengirimnya sedikit berbeda dari biasanya. Sikap Anda adalah...', [
+        'Tidak membuka tautan, mengonfirmasi lewat kontak resmi unit TI, dan memperingatkan rekan.',
+        'Menghapus surel itu tanpa membuka tautannya karena alamat pengirimnya mencurigakan.',
+        'Mengabaikan surel itu sampai sore dan menghubungi unit TI apabila akun Anda ternyata diblokir.',
+        'Membalas surel itu untuk menanyakan apakah permintaan tersebut benar-benar berasal dari unit TI.',
+        'Membuka tautan itu dan mengisi kata sandi bila tampilan halamannya terlihat resmi.',
+    ], 'Aspek yang diuji adalah kewaspadaan terhadap pengelabuan. Konfirmasi lewat saluran resmi dan peringatan kepada rekan melindungi diri sekaligus organisasi. Menghapus surel mengamankan akun sendiri, tetapi rekan lain tetap dapat menjadi korban. Mengabaikannya tidak menambah bahaya, hanya saja unit TI terlambat tahu. Membalas berarti bertanya kepada penipunya sendiri, sedangkan mengisi kata sandi di halaman yang tampak resmi adalah tujuan pengelabuan itu.'],
+    ['easy', 'Rekan yang akan cuti menawarkan kata sandi akunnya agar Anda bisa menyelesaikan persetujuan di aplikasi selama ia pergi. Persetujuan tersebut biasanya masuk setiap hari dan tidak boleh tertunda. Apa yang Anda lakukan?', [
+        'Menolaknya dan mengajak rekan itu mengurus pelimpahan resmi agar persetujuan tetap berjalan.',
+        'Menolak menerima kata sandi itu karena setiap akun hanya boleh digunakan oleh pemiliknya.',
+        'Meminta persetujuan lisan atasan, menerima kata sandi itu, dan memakainya hanya untuk urusan kantor.',
+        'Menerimanya untuk persetujuan mendesak, lalu memintanya mengganti sandi sepulang cuti.',
+        'Mencatat kata sandi itu di buku kerja dan memakainya setiap kali pekerjaan memerlukannya.',
+    ], 'Soal menguji kepatuhan pada prinsip keamanan akun. Menolak sambil menawarkan pelimpahan resmi menjaga akuntabilitas dan pekerjaan tetap berjalan. Menolak saja benar, tetapi persetujuan bisa macet selama cuti. Izin lisan atasan tidak mengubah fakta bahwa persetujuan tercatat atas nama orang lain. Memakainya untuk urusan mendesak tanpa izin siapa pun lebih lemah lagi, dan mencatat sandi di buku membuka peluang penyalahgunaan oleh siapa saja.'],
+    ['medium', 'Di grup percakapan pegawai beredar tangkapan layar berisi kebijakan kepegawaian baru tanpa sumber. Banyak rekan mulai resah dan meneruskannya. Kabar itu menyangkut besaran tunjangan sehingga cepat menyebar. Sikap Anda adalah...', [
+        'Menanyakan kebenarannya kepada unit kepegawaian, lalu menyampaikan hasilnya di grup.',
+        'Mengingatkan anggota grup agar tidak meneruskan tangkapan layar itu sebelum jelas sumbernya.',
+        'Tidak meneruskan pesan itu dan menunggu pengumuman resmi dari unit kepegawaian.',
+        'Meneruskannya kepada rekan dekat dengan catatan bahwa informasi tersebut belum tentu benar.',
+        'Mengajak rekan memprotes pimpinan beramai-ramai karena tunjangan pegawai hendak diubah.',
+    ], 'Aspek yang diuji adalah verifikasi dan etika berbagi informasi. Bertanya kepada sumber resmi lalu mengabarkan hasilnya menghentikan keresahan dengan fakta. Mengingatkan agar tidak meneruskan menahan penyebaran, tetapi belum menjawab benar atau tidaknya. Menunggu pengumuman hanya menjaga diri sendiri. Meneruskan dengan catatan tetap memperluas kabar yang belum terbukti, dan memprotes pimpinan berarti menganggapnya sudah pasti benar.'],
+    ['hard', 'Anda memakai asisten AI untuk menyusun jawaban atas pertanyaan warga. Jawaban AI itu mencantumkan nomor peraturan dan syarat yang tampak meyakinkan, tetapi Anda belum pernah melihatnya. Warga menunggu jawaban hari ini. Apa yang Anda lakukan?', [
+        'Mencocokkan nomor dan isi peraturan itu dengan sumber resmi, lalu menjawab warga berdasarkan aturan yang terbukti ada.',
+        'Meminta waktu kepada warga, memeriksa aturannya malam ini, lalu mengirim jawaban besok pagi.',
+        'Menghapus rujukan nomor peraturan, menyampaikan syaratnya secara umum, dan meminta warga bertanya lagi di loket.',
+        'Menanyakan ulang kepada asisten AI apakah peraturan itu benar, lalu mengirim jawaban yang sudah ditegaskannya.',
+        'Mengirim jawaban apa adanya dan memperbaikinya bila kelak ada warga yang mengeluh.',
+    ], 'Soal menguji sikap kritis terhadap keluaran AI, yang dapat mengarang rujukan. Pencocokan dengan sumber resmi menjamin warga menerima informasi benar pada hari yang dijanjikan. Menunda sampai besok tetap jujur dan aman, tetapi melewati waktu yang ditunggu warga. Menghapus nomor peraturan tidak membuat syaratnya terverifikasi. Bertanya ulang kepada AI bukan pemeriksaan karena sumbernya sama, dan mengirim apa adanya menjadikan warga penanggung risikonya.'],
+    ['medium', 'Anda kehilangan flashdisk berisi rekap data pegawai dalam perjalanan pulang. Berkasnya tidak diberi kata sandi. Data tersebut memuat nomor identitas, nomor rekening, dan alamat puluhan pegawai di unit Anda. Sikap Anda adalah...', [
+        'Segera melapor kepada atasan dan pengelola keamanan informasi dengan merinci data yang ada di dalamnya.',
+        'Menelusuri rute perjalanan, menghubungi pengelola angkutan, lalu melapor kepada atasan bila flashdisk tidak ditemukan.',
+        'Melaporkan kehilangan kepada petugas keamanan di tempat yang Anda lewati dan meninggalkan nomor telepon.',
+        'Menceritakannya kepada rekan dekat dan menimbang perlu tidaknya melapor secara resmi.',
+        'Menyalin ulang data ke flashdisk baru yang diberi kata sandi dan lebih berhati-hati ke depannya.',
+    ], 'Aspek yang diuji adalah tanggung jawab atas insiden data. Laporan segera dengan rincian isi memungkinkan instansi membatasi dampaknya. Mencari dahulu wajar, tetapi menunda penanganan ketika data mungkin sudah dibuka orang. Melapor kepada petugas keamanan setempat memperlakukannya sebagai kehilangan barang, bukan kebocoran data. Menimbang-nimbang bersama rekan menunda kewajiban, dan menyalin ulang ke media baru menutupi insiden sehingga pegawai yang datanya hilang tidak terlindungi.'],
+    ['medium', 'Dalam rapat daring, seorang rekan merekam layar diam-diam dan berniat membagikan potongan ucapan peserta lain yang dianggap lucu. Anda mengetahuinya. Rapat tersebut masih berlangsung saat Anda melihatnya. Apa yang Anda lakukan?', [
+        'Menegurnya secara pribadi saat itu juga dan memintanya menghapus rekaman karena dibuat tanpa izin.',
+        'Menyarankannya meminta izin kepada peserta yang ucapannya terekam sebelum membagikan potongan itu.',
+        'Menunggu rapat berikutnya untuk mengusulkan aturan perekaman, menyiapkan drafnya, dan meminta persetujuan peserta.',
+        'Tidak ikut menyebarkan potongan rekaman itu apabila nanti ia membagikannya di grup pegawai.',
+        'Menganggapnya hiburan internal selama potongan itu tidak keluar dari lingkungan kantor.',
+    ], 'Soal menguji etika digital. Teguran langsung dan penghapusan mencegah kerugian sebelum terjadi. Menyarankan izin menghormati peserta, tetapi rekaman diam-diam itu tetap tersimpan. Aturan perekaman berguna untuk rapat berikutnya, sedangkan potongan yang sudah ada tetap dapat tersebar. Sekadar tidak ikut menyebarkan berarti membiarkan, dan menganggapnya hiburan internal mengabaikan hak peserta yang direkam.'],
+    ['easy', 'Setiap bulan Anda merekap kehadiran secara manual selama dua hari. Anda mengetahui fitur lembar kerja yang dapat mengotomatisasinya tetapi belum menguasainya. Selama ini atasan tidak pernah mempersoalkan lamanya. Sikap Anda adalah...', [
+        'Mempelajari fitur itu, mengujinya berdampingan dengan cara lama, lalu membagikan caranya kepada rekan.',
+        'Meminta rekan yang menguasai fitur itu membuatkan rumus agar rekap bulan depan selesai lebih cepat.',
+        'Mempelajari fitur itu nanti ketika beban pekerjaan sedang longgar sambil tetap merekap secara manual.',
+        'Mengusulkan pembelian aplikasi presensi baru, menyusun perkiraan biayanya, dan mengajukannya kepada atasan.',
+        'Tetap merekap secara manual karena hasilnya terbukti benar dan atasan tidak mempersoalkannya.',
+    ], 'Aspek yang diuji adalah inisiatif menguasai teknologi untuk efisiensi. Belajar, menguji terhadap cara lama, dan berbagi menghasilkan peningkatan yang aman dan meluas. Meminta dibuatkan rumus mempercepat, tetapi Anda tetap bergantung pada orang lain. Menunda belajar tanpa waktu yang jelas berisiko tidak pernah terjadi. Membeli aplikasi baru menambah biaya padahal fitur yang ada mencukupi, dan bertahan dengan cara manual menolak perbaikan sama sekali.'],
+    ['medium', 'Anda diminta mengisi konten media sosial instansi. Foto kegiatan bantuan menampilkan wajah anak-anak penerima dengan alamat di spanduk. Atasan meminta unggahan tersebut sudah terbit hari ini juga. Sikap Anda adalah...', [
+        'Memilih foto yang menjaga martabat penerima dan menyamarkan wajah anak serta alamat di spanduk.',
+        'Menyamarkan wajah anak-anak pada foto sebelum mengunggahnya ke akun resmi instansi.',
+        'Meminta izin lisan orang tua yang hadir, mengunggah fotonya apa adanya, dan melengkapinya dengan keterangan program.',
+        'Mengunggah foto itu dengan jangkauan terbatas agar hanya pengikut akun yang dapat melihatnya.',
+        'Mengunggah semua foto apa adanya sebagai bukti transparansi program bantuan kepada masyarakat.',
+    ], 'Soal menguji perlindungan privasi dalam komunikasi digital. Memilih foto yang bermartabat serta menyamarkan wajah dan alamat menutup kedua risiko tanpa melewati tenggat. Menyamarkan wajah saja masih membuka alamat. Izin lisan menunjukkan itikad baik, tetapi identitas dan tempat tinggal anak tetap tersebar. Membatasi jangkauan hanya memperkecil jumlah penonton, dan alasan transparansi tidak membenarkan penyebaran identitas anak tanpa perlindungan.'],
+    ['hard', 'Aplikasi layanan daring yang baru membuat sebagian warga desa tanpa ponsel pintar tidak bisa mengajukan permohonan. Sinyal internet di beberapa dusun juga belum merata. Anda ditugasi mendukung penerapan aplikasi itu. Apa yang Anda lakukan?', [
+        'Mengusulkan titik bantuan berpetugas dan jalur luring sementara agar warga tanpa ponsel tetap terlayani.',
+        'Membantu setiap warga yang datang ke kantor mengisi permohonan lewat komputer di meja pelayanan.',
+        'Mengadakan sosialisasi, membagikan panduan bergambar, lalu mendorong warga beralih ke ponsel pintar.',
+        'Menyarankan warga meminjam ponsel kerabat atau tetangga untuk mengajukan permohonan mereka.',
+        'Menjelaskan bahwa permohonan kini hanya lewat aplikasi dan warga perlu segera menyesuaikan diri.',
+    ], 'Aspek yang diuji adalah digitalisasi yang inklusif. Titik bantuan dan jalur luring sementara menjaga hak layanan sampai warga siap beradaptasi. Membantu yang datang ke kantor itu baik, tetapi tidak menjangkau warga dusun yang jauh. Sosialisasi tidak mengatasi ketiadaan ponsel dan sinyal. Meminjam ponsel membebankan masalah kepada warga, dan menegaskan hanya lewat aplikasi menjadikan teknologi penghalang layanan.'],
+    ['medium', 'Tim Anda menyimpan berkas penting di komputer masing-masing. Ketika satu komputer rusak, arsip setahun hampir hilang. Atasan meminta usulan dari Anda agar kejadian serupa tidak berulang. Setelah kejadian itu, Anda...', [
+        'Mengusulkan penyimpanan bersama resmi dengan pengaturan hak akses dan pencadangan otomatis.',
+        'Mencadangkan sendiri berkas seluruh tim ke media penyimpanan kantor setiap akhir bulan.',
+        'Meminta teknisi memulihkan berkas, memeriksa semua komputer tim, dan mengganti perangkat yang sudah tua.',
+        'Mencetak semua dokumen penting, menjilidnya per bulan, lalu menyimpannya di lemari arsip.',
+        'Meminta setiap anggota menyalin berkas kantornya ke akun penyimpanan awan pribadi masing-masing.',
+    ], 'Soal menguji pengelolaan data digital yang andal dan aman. Penyimpanan resmi berhak akses dengan cadangan otomatis menyelesaikan akar masalah bagi seluruh tim. Mencadangkan sendiri melindungi berkas tim, tetapi bergantung pada satu orang dan berjarak sebulan. Memeriksa komputer mengurangi kerusakan tanpa menyediakan cadangan. Mencetak dokumen mundur ke cara yang lambat, sedangkan penyimpanan awan pribadi memindahkan data instansi ke luar kendali resmi.'],
+];

@@ -166,4 +166,4 @@ Awalan `/admin`. Izin merujuk [PRD bagian 4](PRD.md#4-peran-dan-hak-akses).
 
 `AdminQuestion`: `{id, subcategory: {id, name}, category: {id, code, scoring_method}, difficulty, content, image_path, image_url, explanation, status, origin, source, license, is_private, review_note, replaces_id, options: [{id, position, content, image_path, image_url, weight}], created_by, reviewed_by, reviewed_at, published_at, created_at, usage_count}`
 
-`flag` pada laporan: `suspect_key` (satu opsi salah lebih banyak dipilih daripada kunci), `too_easy` (> 95% benar), `too_hard` (< 15% benar), atau `null`. Butir dihitung setelah minimal 20 jawaban.
+`flag` pada laporan: `suspect_key` (satu opsi salah dipilih lebih banyak daripada kunci dengan selisih di atas 10 poin persen), `too_easy` (> 95% benar), `too_hard` (< 15% benar dengan jawaban salah tersebar), atau `null`. Butir dihitung setelah minimal 20 jawaban.

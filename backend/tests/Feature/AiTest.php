@@ -1,0 +1,332 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\JobStatus;
+use App\Jobs\GenerateQuestions;
+use App\Models\AiGeneration;
+use App\Models\AiMessage;
+use App\Models\Category;
+use App\Models\ExamPackage;
+use App\Models\Question;
+use App\Models\Setting;
+use App\Models\Subcategory;
+use App\Models\User;
+use App\Services\Ai\AiClient;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
+use Tests\TestCase;
+
+/** Permintaan melewati SDK sungguhan; hanya jaringannya yang dipalsukan. */
+class AiTest extends TestCase
+{
+    private User $user;
+
+    private Subcategory $subcategory;
+
+    private array $sent = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedCatalog();
+        $this->subcategory = Category::firstWhere('code', 'TWK')->subcategories()->first();
+        foreach (range(1, 12) as $i) {
+            $this->makeQuestion($this->subcategory->id);
+        }
+        ExamPackage::first()->sections->each(fn ($section, $index) => $index === 0
+            ? $section->rules()->where('subcategory_id', '<>', $this->subcategory->id)->delete()
+            : $section->delete());
+        $this->user = $this->userAs();
+        $this->actingAs($this->user);
+    }
+
+    private function fakeAi(string|array ...$replies): void
+    {
+        config(['cpns.ai.api_key' => 'uji']);
+        $responses = array_map(fn ($reply) => $reply === 'GAGAL' ? new Response(400, [], '{"type":"error","error":{"type":"invalid_request_error","message":"x"}}') : new Response(200, ['Content-Type' => 'application/json'], json_encode([
+            'id' => 'msg_1', 'type' => 'message', 'role' => 'assistant', 'model' => 'claude-opus-5-6',
+            'content' => [['type' => 'thinking', 'thinking' => '', 'signature' => 'x'], ['type' => 'text', 'text' => is_array($reply) ? json_encode($reply) : ltrim($reply, '!')]],
+            'stop_reason' => is_string($reply) && str_starts_with($reply, '!') ? 'refusal' : 'end_turn', 'stop_sequence' => null,
+            'usage' => ['input_tokens' => 100, 'output_tokens' => 50, 'cache_creation_input_tokens' => 20, 'cache_read_input_tokens' => 3],
+        ])), $replies);
+        $stack = HandlerStack::create(new MockHandler($responses));
+        $stack->push(Middleware::history($this->sent));
+        $this->app->instance(AiClient::class, new AiClient(['handler' => $stack]));
+    }
+
+    private function practice(): array
+    {
+        return $this->postJson('/api/v1/practice-sessions', ['subcategory_ids' => [$this->subcategory->id], 'count' => 5])->assertCreated()->json('data');
+    }
+
+    private function finishedPractice(): string
+    {
+        $id = $this->practice()['id'];
+        $this->postJson("/api/v1/exam-sessions/$id/submit")->assertOk();
+
+        return $id;
+    }
+
+    private function startExam(): string
+    {
+        return $this->postJson('/api/v1/exam-sessions', ['mode' => 'tryout', 'package' => ExamPackage::first()->slug])->assertCreated()->json('data.id');
+    }
+
+    private function ask(string $id, int $position = 1, string $message = 'Mengapa jawabannya itu?'): TestResponse
+    {
+        return $this->postJson("/api/v1/exam-sessions/$id/answers/$position/discussion", ['message' => $message]);
+    }
+
+    /** @return list<TestResponse> semua pintu AI untuk satu sesi */
+    private function everyDoor(string $id): array
+    {
+        return [
+            $this->getJson("/api/v1/exam-sessions/$id/answers/1/discussion"),
+            $this->ask($id),
+            $this->postJson("/api/v1/exam-sessions/$id/answers/1/similar", ['count' => 1]),
+            $this->postJson("/api/v1/exam-sessions/$id/insight"),
+        ];
+    }
+
+    public function test_semua_pintu_ai_tertutup_sebelum_tes_selesai(): void
+    {
+        $this->fakeAi();
+        foreach ([$this->practice()['id'], $this->startExam()] as $id) {
+            foreach ($this->everyDoor($id) as $response) {
+                $response->assertForbidden()->assertJsonPath('code', 'session_not_finished');
+            }
+        }
+        $this->assertCount(0, $this->sent);
+    }
+
+    public function test_sesi_lama_terkunci_saat_simulasi_lain_berjalan_atau_dijeda(): void
+    {
+        $this->fakeAi();
+        $old = $this->finishedPractice();
+        $exam = $this->startExam();
+
+        foreach ($this->everyDoor($old) as $response) {
+            $response->assertStatus(423)->assertJsonPath('code', 'exam_in_progress');
+        }
+        $this->postJson("/api/v1/exam-sessions/$exam/pause")->assertOk();
+        $this->ask($old)->assertStatus(423);
+        $this->assertCount(0, $this->sent);
+    }
+
+    public function test_soal_yang_sama_di_latihan_aktif_belum_boleh_dibahas(): void
+    {
+        $this->fakeAi('Jawaban');
+        Question::query()->limit(100)->get()->skip(5)->each->delete(); // Tersisa 5 soal, jadi latihan berikutnya pasti sama.
+        $old = $this->finishedPractice();
+        $active = $this->practice();
+
+        $this->ask($old)->assertStatus(423);
+        $this->postJson("/api/v1/exam-sessions/{$active['id']}/submit")->assertOk();
+        $this->ask($old)->assertCreated();
+    }
+
+    public function test_sesi_orang_lain_ditolak(): void
+    {
+        $this->fakeAi();
+        $id = $this->finishedPractice();
+        $this->actingAs($this->userAs());
+
+        foreach ($this->everyDoor($id) as $response) {
+            $response->assertForbidden();
+        }
+    }
+
+    public function test_diskusi_mengirim_konteks_soal_tanpa_data_pribadi(): void
+    {
+        $this->fakeAi('Karena **alasan pertama**.', 'Jawaban kedua.');
+        $id = $this->finishedPractice();
+
+        $this->ask($id)->assertCreated()->assertJsonPath('data.role', 'assistant')->assertJsonPath('data.content', 'Karena **alasan pertama**.');
+        $this->ask($id, 1, 'Lalu opsi lain?')->assertCreated();
+
+        $first = json_decode($this->sent[0]['request']->getBody(), true);
+        $second = json_decode($this->sent[1]['request']->getBody(), true);
+        $this->assertSame('claude-opus-5-6', $first['model']);
+        $this->assertSame('default', $first['fallbacks']);
+        $this->assertSame(['effort' => 'low'], $first['output_config']);
+        $this->assertStringContainsString('server-side-fallback-2026-07-01', $this->sent[0]['request']->getHeaderLine('anthropic-beta'));
+        $this->assertStringContainsString('RAHASIA-PEMBAHASAN', $first['messages'][0]['content']);
+        $this->assertStringContainsString('(kunci)', $first['messages'][0]['content']);
+        $this->assertSame(['user', 'assistant', 'user'], array_column($second['messages'], 'role'));
+        $this->assertSame($first['messages'][0], $second['messages'][0]); // Awalan sama agar cache penyedia terpakai.
+        foreach ($this->sent as $call) {
+            $this->assertStringNotContainsString($this->user->name, (string) $call['request']->getBody());
+            $this->assertStringNotContainsString($this->user->email, (string) $call['request']->getBody());
+        }
+
+        $this->assertDatabaseHas('ai_messages', ['role' => 'assistant', 'input_tokens' => 123, 'output_tokens' => 50]);
+        $this->getJson("/api/v1/exam-sessions/$id/answers/1/discussion")->assertOk()->assertJsonCount(4, 'data.messages')->assertJsonPath('data.remaining_today', 28);
+    }
+
+    public function test_batas_harian_dan_kegagalan_tidak_memotong_jatah(): void
+    {
+        $this->fakeAi('GAGAL', '!menolak', 'Berhasil');
+        Setting::create(['key' => 'ai_daily_messages', 'value' => 1]);
+        $id = $this->finishedPractice();
+
+        $this->ask($id)->assertStatus(503)->assertJsonPath('code', 'ai_unavailable');
+        $this->ask($id)->assertStatus(503);
+        $this->assertSame(0, AiMessage::count());
+        $this->ask($id)->assertCreated();
+        $this->ask($id)->assertStatus(429)->assertJsonPath('code', 'ai_quota');
+
+        $this->travel(1)->days();
+        $this->getJson("/api/v1/exam-sessions/$id/answers/1/discussion")->assertJsonPath('data.remaining_today', 1);
+    }
+
+    public function test_tanpa_kunci_api_pesannya_jelas(): void
+    {
+        config(['cpns.ai.api_key' => null]);
+        $id = $this->finishedPractice();
+
+        $this->ask($id)->assertStatus(503)->assertJsonPath('code', 'ai_unavailable');
+        $this->postJson("/api/v1/exam-sessions/$id/answers/1/similar", ['count' => 1])->assertStatus(503);
+        $this->assertSame(0, AiGeneration::count());
+    }
+
+    public function test_analisis_dibuat_sekali_lalu_disimpan(): void
+    {
+        $this->fakeAi('Analisis Anda.');
+        $id = $this->finishedPractice();
+
+        $this->postJson("/api/v1/exam-sessions/$id/insight")->assertOk()->assertJsonPath('data.insight', 'Analisis Anda.');
+        $this->postJson("/api/v1/exam-sessions/$id/insight")->assertOk();
+        $this->assertCount(1, $this->sent);
+        $this->getJson("/api/v1/exam-sessions/$id/result")->assertJsonPath('data.insight', 'Analisis Anda.');
+    }
+
+    private function generated(string $content, array $weights, ?array $texts = null): array
+    {
+        return ['content' => $content, 'explanation' => 'Pembahasan yang cukup panjang untuk lolos.', 'options' => array_map(
+            fn ($weight, $i) => ['content' => $texts[$i] ?? "Pilihan $i untuk $content", 'weight' => $weight], $weights, array_keys($weights),
+        )];
+    }
+
+    public function test_soal_serupa_privat_dan_yang_cacat_dibuang(): void
+    {
+        $this->fakeAi(['questions' => [
+            $this->generated('Kasus baru di kelurahan pesisir', [0, 1, 0, 0, 0]),
+            $this->generated('Dua kunci', [1, 1, 0, 0, 0]),
+            $this->generated('Kurang opsi', [1, 0, 0]),
+            $this->generated('Opsi kembar', [1, 0, 0, 0, 0], ['sama', 'sama', 'c', 'd', 'e']),
+        ]]);
+        $id = $this->finishedPractice();
+
+        // Antrean berjalan langsung di tes.
+        $generation = $this->postJson("/api/v1/exam-sessions/$id/answers/1/similar", ['count' => 5])->assertStatus(202)->json('data');
+        $this->getJson("/api/v1/ai-generations/{$generation['id']}")->assertOk()->assertJsonPath('data.status', 'done')->assertJsonPath('data.created_count', 1);
+
+        $question = Question::firstWhere('content', 'Kasus baru di kelurahan pesisir');
+        $this->assertSame([$this->user->id, 'in_review', null], [$question->owner_id, $question->status->value, $question->published_at]);
+        $this->assertSame(12, Question::inBank()->count());
+
+        $attempt = $this->postJson('/api/v1/practice-sessions', ['ai_generation_id' => $generation['id']])->assertCreated()->json('data');
+        $this->assertTrue($attempt['questions'][0]['is_ai']);
+        $this->assertCount(1, $attempt['questions']);
+
+        // Tidak terlihat oleh peserta lain.
+        $this->actingAs($this->userAs());
+        $this->getJson("/api/v1/ai-generations/{$generation['id']}")->assertNotFound();
+        $this->postJson('/api/v1/practice-sessions', ['ai_generation_id' => $generation['id']])->assertNotFound();
+    }
+
+    public function test_generator_untuk_bank_masuk_antrean_tinjau_dan_salinan_ditolak(): void
+    {
+        $this->makeQuestion($this->subcategory->id, false, ['content' => 'Seorang lurah menerima laporan warga tentang sampah yang menumpuk di sungai.']);
+        $this->fakeAi(['questions' => [
+            $this->generated('Seorang lurah menerima laporan warga tentang sampah yang menumpuk di sungai!', [1, 0, 0, 0, 0]),
+            $this->generated('Petugas arsip menemukan dokumen tanpa nomor registrasi.', [1, 0, 0, 0, 0]),
+        ]]);
+        $generation = AiGeneration::create(['user_id' => $this->user->id, 'subcategory_id' => $this->subcategory->id, 'difficulty' => 'hard', 'count' => 2, 'audience' => 'bank', 'instructions' => 'Tema arsip']);
+        GenerateQuestions::dispatchSync($generation);
+
+        $this->assertSame([1, JobStatus::Done], [$generation->refresh()->created_count, $generation->status]);
+        $question = $generation->questions()->sole();
+        $this->assertSame([null, 'in_review', 'hard', 'ai'], [$question->owner_id, $question->status->value, $question->difficulty->value, $question->origin->value]);
+        $body = json_decode($this->sent[0]['request']->getBody(), true);
+        $this->assertSame('json_schema', $body['output_config']['format']['type']);
+        $this->assertStringContainsString('Tema arsip', $body['messages'][0]['content']);
+    }
+
+    public function test_kegagalan_generator_tercatat_dan_kuota_dihitung(): void
+    {
+        $this->fakeAi('GAGAL');
+        Setting::create(['key' => 'ai_daily_generations', 'value' => 1]);
+        $id = $this->finishedPractice();
+        $generation = $this->postJson("/api/v1/exam-sessions/$id/answers/1/similar", ['count' => 1])->assertStatus(202)->json('data');
+
+        $this->getJson("/api/v1/ai-generations/{$generation['id']}")->assertJsonPath('data.status', 'failed')->assertJsonPath('data.error', 'Layanan AI sedang tidak tersedia. Coba lagi beberapa saat lagi.');
+        $this->postJson('/api/v1/practice-sessions', ['ai_generation_id' => $generation['id']])->assertStatus(409);
+        $this->postJson("/api/v1/exam-sessions/$id/answers/1/similar", ['count' => 1])->assertStatus(429);
+    }
+
+    public function test_soal_bergambar_tidak_dibuatkan_ai(): void
+    {
+        $this->fakeAi();
+        Queue::fake();
+        $this->subcategory->update(['requires_image' => true]);
+
+        $this->postJson("/api/v1/exam-sessions/{$this->finishedPractice()}/answers/1/similar", ['count' => 1])->assertStatus(422);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_rencana_belajar_tanpa_ai_dan_dengan_ai(): void
+    {
+        $input = ['exam_date' => today()->addDays(20)->toDateString(), 'daily_minutes' => 60, 'study_days' => [1, 2, 3, 4, 5, 6, 7]];
+        $plan = $this->postJson('/api/v1/study-plan', $input)->assertCreated()->assertJsonPath('data.source', 'rule')->json('data');
+        $this->assertNotEmpty($plan['items'][0]['focus']);
+
+        $target = $plan['items'][0]['subcategory_id'];
+        $this->fakeAi(['summary' => 'Ringkasan AI', 'topics' => [['subcategory_id' => $target, 'focuses' => ['Fokus satu', 'Fokus dua']], ['subcategory_id' => 999999, 'focuses' => ['Asing']]]], 'GAGAL');
+        $plan = $this->postJson('/api/v1/study-plan', $input)->assertCreated()->assertJsonPath('data.source', 'ai')->assertJsonPath('data.summary', 'Ringkasan AI')->json('data');
+        $focuses = collect($plan['items'])->where('subcategory_id', $target)->pluck('focus');
+        $this->assertSame('Fokus satu', $focuses[0]);
+        $this->assertNotContains('Asing', collect($plan['items'])->pluck('focus'));
+
+        $this->postJson('/api/v1/study-plan', $input)->assertCreated()->assertJsonPath('data.source', 'rule'); // AI gagal, rencana tetap jadi.
+        $this->assertSame(1, $this->user->studyPlans()->where('is_active', true)->count());
+
+        $item = $this->getJson('/api/v1/study-plan')->json('data.items.0.id');
+        $this->patchJson("/api/v1/study-plan/items/$item", ['done' => true])->assertOk();
+        $this->assertNotNull($this->getJson('/api/v1/study-plan')->json('data.items.0.done_at'));
+        $this->actingAs($this->userAs())->patchJson("/api/v1/study-plan/items/$item", ['done' => false])->assertForbidden();
+    }
+
+    public function test_masukan_rencana_belajar_divalidasi(): void
+    {
+        $this->postJson('/api/v1/study-plan', ['exam_date' => today()->toDateString(), 'daily_minutes' => 5, 'study_days' => [8]])
+            ->assertStatus(422)->assertJsonValidationErrors(['exam_date', 'daily_minutes', 'study_days.0']);
+        $other = today()->dayOfWeekIso % 7 + 1;
+        $this->postJson('/api/v1/study-plan', ['exam_date' => today()->addDay()->toDateString(), 'daily_minutes' => 60, 'study_days' => [$other]])->assertJsonValidationErrors('study_days');
+    }
+
+    public function test_analitik_menemukan_kelemahan(): void
+    {
+        $empty = $this->getJson('/api/v1/analytics')->assertOk()->json('data');
+        $this->assertSame([null, 2, [], 0], [$empty['readiness']['score'], $empty['readiness']['exams_needed'], $empty['weaknesses'], $empty['totals']['exams']]);
+        $this->assertCount(21, $empty['mastery']);
+
+        // Semua jawaban salah: (0 + 2) / (5 + 4) = 0,222.
+        $attempt = $this->practice();
+        foreach ($attempt['questions'] as $question) {
+            $wrong = Question::firstWhere('content', $question['content'])->options->firstWhere('weight', 0)->id;
+            $this->putJson("/api/v1/exam-sessions/{$attempt['id']}/answers/{$question['position']}", ['option_id' => $wrong, 'is_flagged' => false, 'revision' => 1, 'seconds_spent' => 10])->assertOk();
+        }
+        $this->assertSame([], $this->getJson('/api/v1/analytics')->json('data.weaknesses')); // Sesi belum selesai belum dihitung.
+        $this->postJson("/api/v1/exam-sessions/{$attempt['id']}/submit");
+
+        $data = $this->getJson('/api/v1/analytics')->json('data');
+        $this->assertSame([$this->subcategory->id, 0.222, 5], [$data['weaknesses'][0]['subcategory_id'], $data['weaknesses'][0]['mastery'], $data['weaknesses'][0]['answered']]);
+        $this->assertSame(['exams' => 0, 'practices' => 1, 'questions_answered' => 5], $data['totals']);
+    }
+}
