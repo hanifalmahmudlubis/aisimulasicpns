@@ -19,6 +19,9 @@ class AiClient
     /** Termasuk token berpikir; jawabannya sendiri dibatasi 180 kata oleh instruksi. */
     private const MAX_REPLY_TOKENS = 4000;
 
+    /** Detik per percobaan. Dua percobaan harus selesai sebelum fastcgi_read_timeout Nginx (150 detik). */
+    private const TIMEOUT = 60;
+
     /** Batas per menit Groq sering pulih dalam hitungan detik. Lebih lama dari ini peserta tidak perlu menunggu. */
     private const MAX_RETRY_AFTER = 15;
 
@@ -40,11 +43,11 @@ class AiClient
     /** @param  list<array{role: string, content: string}>  $messages */
     public function reply(string $system, array $messages): AiReply
     {
-        return $this->send($system, $messages, ['reasoning_effort' => 'low', 'max_completion_tokens' => self::MAX_REPLY_TOKENS], 90);
+        return $this->send($system, $messages, ['reasoning_effort' => 'low', 'max_completion_tokens' => self::MAX_REPLY_TOKENS], self::TIMEOUT);
     }
 
     /** Jawaban JSON menurut skema. Isinya tetap wajib diperiksa pemanggil. */
-    public function json(string $system, string $prompt, array $schema, string $effort = 'low', int $timeout = 90): array
+    public function json(string $system, string $prompt, array $schema, string $effort = 'low', int $timeout = self::TIMEOUT): array
     {
         $reply = $this->send($system, [['role' => 'user', 'content' => $prompt]], [
             'reasoning_effort' => $effort,
