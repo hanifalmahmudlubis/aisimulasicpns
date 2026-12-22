@@ -4,7 +4,7 @@
 return [
     ['easy', 'Setelah laporan dikirim kepada atasan, Anda menemukan salah hitung pada tabel realisasi anggaran. Atasan belum menyadarinya dan akan memakainya besok. Laporan itu akan menjadi bahan rapat pimpinan. Sikap Anda adalah...', [
         'Segera memberi tahu atasan letak kesalahannya dan mengirim laporan yang sudah diperbaiki.',
-        'Mengirim ulang laporan yang sudah diperbaiki dengan keterangan bahwa ada revisi terbaru.',
+        'Mengirim ulang laporan yang sudah diperbaiki tanpa menyebut bagian yang berubah.',
         'Mengganti berkas di folder bersama dengan versi yang benar tanpa memberi tahu atasan.',
         'Menyiapkan versi perbaikan, menyimpannya, dan menyerahkannya bila atasan menanyakan angkanya.',
         'Membiarkan laporan itu karena selisihnya kecil dan dapat dikoreksi pada periode berikutnya.',

@@ -152,7 +152,7 @@ export type Result = {
   wrong_count: number
   blank_count: number
   duration_seconds: number
-  finish_reason: 'submitted' | 'expired' | 'forced' | null
+  finish_reason: 'submitted' | 'timeout' | 'admin'
   focus_losses: number
   finished_at: string
   sections: ResultSection[]

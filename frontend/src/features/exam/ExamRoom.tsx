@@ -209,21 +209,21 @@ export function ExamRoom({ attempt, onPaused }: { attempt: Attempt; onPaused: (a
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 lg:grid-cols-[minmax(0,1fr)_19.5rem]">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_19.5rem]">
         <main id="konten" className="flex flex-col px-4 py-5 md:px-6 md:py-7">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <h1 ref={heading} tabIndex={-1} className="text-heading font-bold outline-none">Soal {question.position}</h1>
             <SubtestTag code={question.category.code} name={question.subcategory.name} />
           </div>
-          <div className="mt-4 grid gap-6 leading-[1.65]" style={{ fontSize }}>
+          <div className="mt-4 grid grid-cols-1 gap-6 pb-6 leading-[1.65]" style={{ fontSize }}>
             <QuestionContent question={question} />
             <OptionList question={question} value={answer.option} onChange={choose} disabled={finishing} />
           </div>
 
           <div className="sticky bottom-0 -mx-4 mt-auto flex items-center gap-2 border-t border-line bg-canvas/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:-mx-6 md:px-6 lg:static lg:mx-0 lg:mt-8 lg:border-0 lg:bg-transparent lg:p-0">
             <Button variant="secondary" onClick={() => goTo(current - 1)} disabled={current === 1} className="max-sm:size-11 max-sm:px-0" aria-label="Soal sebelumnya"><ChevronLeft aria-hidden /><span className="max-sm:hidden">Sebelumnya</span></Button>
-            <Button variant="secondary" onClick={toggleFlag} aria-pressed={answer.flagged} className={cn('max-sm:flex-1', answer.flagged && 'border-doubt bg-doubt hover:bg-doubt/90')}><Flag aria-hidden />Ragu-ragu</Button>
-            <Button variant="secondary" onClick={() => setGridOpen(true)} aria-haspopup="dialog" aria-label={`Petak soal, ${answered} dari ${questions.length} terjawab`} className="tabular-nums lg:hidden"><LayoutGrid aria-hidden />{answered}/{questions.length}</Button>
+            <Button variant="secondary" onClick={toggleFlag} aria-pressed={answer.flagged} className={cn('max-sm:flex-1 max-sm:px-2', answer.flagged && 'border-doubt bg-doubt hover:bg-doubt/90')}><Flag aria-hidden className="max-[23rem]:hidden" />Ragu-ragu</Button>
+            <Button variant="secondary" onClick={() => setGridOpen(true)} aria-haspopup="dialog" aria-label={`Petak soal, ${answered} dari ${questions.length} terjawab`} className="tabular-nums max-sm:px-2.5 lg:hidden"><LayoutGrid aria-hidden className="max-[25rem]:hidden" />{answered}/{questions.length}</Button>
             {current < questions.length
               ? <Button onClick={() => goTo(current + 1)} className="max-sm:size-11 max-sm:px-0 lg:ml-auto" aria-label="Soal berikutnya"><span className="max-sm:hidden">Berikutnya</span><ChevronRight aria-hidden /></Button>
               : <Button onClick={() => setConfirming(true)} className="lg:ml-auto">Kumpulkan<span className="max-sm:hidden"> jawaban</span></Button>}

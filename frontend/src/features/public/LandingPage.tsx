@@ -12,9 +12,9 @@ import type { Option } from '@/lib/types'
 
 /** Ringkasan aturan untuk halaman promosi. Aturan yang dipakai ujian dibaca dari paket di database. */
 const FORMAT = [
-  { code: 'TWK', name: 'Tes Wawasan Kebangsaan', count: 30, max: 150, min: 65, topics: 'Nasionalisme, integritas, bela negara, empat konsensus, bahasa Indonesia' },
-  { code: 'TIU', name: 'Tes Intelegensia Umum', count: 35, max: 175, min: 80, topics: 'Silogisme, penalaran induktif, analitis, berhitung, deret, perbandingan, soal cerita, figural' },
-  { code: 'TKP', name: 'Tes Karakteristik Pribadi', count: 45, max: 225, min: 166, topics: 'Pelayanan publik, jejaring kerja, sosial budaya, adaptasi TIK, profesionalisme, anti radikalisme' },
+  { code: 'TWK', name: 'Tes Wawasan Kebangsaan', count: 30, max: 150, min: 65, need: '13 jawaban benar sudah mencapai ambang', topics: 'Nasionalisme, integritas, bela negara, empat konsensus, bahasa Indonesia' },
+  { code: 'TIU', name: 'Tes Intelegensia Umum', count: 35, max: 175, min: 80, need: '16 jawaban benar sudah mencapai ambang', topics: 'Silogisme, penalaran induktif, analitis, berhitung, deret, perbandingan, soal cerita, figural' },
+  { code: 'TKP', name: 'Tes Karakteristik Pribadi', count: 45, max: 225, min: 166, need: 'Rata-rata 3,7 poin per soal, semua opsi bernilai', topics: 'Pelayanan publik, jejaring kerja, sosial budaya, adaptasi TIK, profesionalisme, anti radikalisme' },
 ]
 const TOTAL = 110
 
@@ -70,9 +70,23 @@ function Demo() {
   )
 }
 
+/** Satu kotak satu soal, terisi sebanyak yang dibutuhkan. Di TKP tiap soal menyumbang sebagian nilai, jadi tiap kotak terisi sebagian. */
+function PassingCells({ row }: { row: (typeof FORMAT)[number] }) {
+  const color = `var(--color-${row.code.toLowerCase()})`
+  const share = row.min / row.max
+  const level = (index: number) => (row.code === 'TKP' ? share : index < row.min / 5 ? 1 : 0) * 100
+  return (
+    <div aria-hidden className="my-3 grid grid-cols-15 gap-1 lg:grid-cols-45">
+      {Array.from({ length: row.count }, (_, index) => (
+        <span key={index} className="aspect-square rounded-cell border" style={{ borderColor: color, background: `linear-gradient(to top, ${color} ${level(index)}%, transparent ${level(index)}%)` }} />
+      ))}
+    </div>
+  )
+}
+
 const MODES = [
   ['Waktu', 'Tanpa batas', '100 menit', '100 menit'],
-  ['Jeda', 'Bebas', 'Boleh, soal disembunyikan', 'Tidak bisa'],
+  ['Jeda', 'Bebas', 'Boleh, soal ditutup', 'Tidak bisa'],
   ['Pembahasan', 'Setelah tiap jawaban', 'Setelah selesai', 'Setelah selesai'],
   ['Pindah tab', 'Tidak dicatat', 'Tidak dicatat', 'Dicatat di hasil'],
 ]
@@ -119,15 +133,15 @@ export function LandingPage() {
         <section className="mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-20">
           <h2 className="max-w-2xl text-title font-bold tracking-tight">Susunan SKD 2026</h2>
           <p className="mt-2 max-w-2xl text-ink-soft">Total {TOTAL} soal dalam 100 menit, atau 130 menit bagi peserta disabilitas sensorik netra. Ambang di bawah berlaku untuk jalur umum.</p>
-          <div aria-hidden className="mt-8 flex gap-1">
-            {FORMAT.map((row) => <span key={row.code} className="h-4 first:rounded-l-full last:rounded-r-full" style={{ flexGrow: row.count, background: `var(--color-${row.code.toLowerCase()})` }} />)}
-          </div>
-          <dl className="mt-6 divide-y divide-line">
+          <dl className="mt-10 grid gap-10">
             {FORMAT.map((row) => (
-              <div key={row.code} className="grid gap-x-8 gap-y-2 py-5 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_auto] md:items-baseline">
-                <dt><SubtestTag code={row.code} name={row.name} className="text-body" /></dt>
-                <dd className="text-ink-soft">{row.topics}</dd>
-                <dd className="font-semibold tabular-nums">{row.count} soal, ambang {row.min} dari {row.max}</dd>
+              <div key={row.code}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                  <dt><SubtestTag code={row.code} name={row.name} className="text-body" /></dt>
+                  <dd className="font-semibold tabular-nums">{row.count} soal, ambang {row.min} dari {row.max}</dd>
+                </div>
+                <PassingCells row={row} />
+                <dd className="flex flex-wrap justify-between gap-x-6 gap-y-1 text-small"><span className="font-medium">{row.need}</span><span className="text-ink-soft">{row.topics}</span></dd>
               </div>
             ))}
           </dl>
@@ -139,7 +153,7 @@ export function LandingPage() {
             <h2 className="text-title font-bold tracking-tight">Tiga cara berlatih</h2>
             <p className="mt-2 max-w-2xl text-ink-soft">Mulai pelan di latihan, ukur di simulasi, lalu uji ketenangan di mode tekanan.</p>
             <div className="mt-8 overflow-x-auto" tabIndex={0} role="region" aria-label="Perbandingan mode">
-              <table className="w-full min-w-[36rem] text-left [&_td]:border-t [&_td]:border-line [&_td]:py-3.5 [&_td]:pr-6 [&_th]:py-3.5 [&_th]:pr-6">
+              <table className="w-full text-left max-sm:text-small [&_td]:border-t [&_td]:border-line [&_td]:py-3.5 [&_td]:pr-2 sm:[&_td]:pr-6 [&_th]:py-3.5 [&_th]:pr-2 [&_th]:align-top sm:[&_th]:pr-6 [&_td]:align-top">
                 <thead><tr><td className="border-0!" /><th scope="col">Latihan</th><th scope="col">Simulasi</th><th scope="col">Tekanan ujian</th></tr></thead>
                 <tbody>{MODES.map(([label, ...cells]) => <tr key={label}><th scope="row" className="border-t border-line font-semibold text-ink-soft">{label}</th>{cells.map((cell, index) => <td key={index}>{cell}</td>)}</tr>)}</tbody>
               </table>

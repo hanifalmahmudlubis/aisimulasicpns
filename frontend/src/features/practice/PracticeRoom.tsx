@@ -72,7 +72,7 @@ export function PracticeRoom({ attempt }: { attempt: Attempt }) {
     <div className="min-h-dvh">
       <header className="sticky top-0 z-20 border-b border-line bg-surface">
         <div className="mx-auto flex h-15 max-w-3xl items-center gap-3 px-4">
-          <Logo to="/dasbor" className="[&]:text-[0]" />
+          <Logo to="/dasbor" className="max-sm:hidden" />
           <p className="min-w-0 flex-1 truncate font-bold">{attempt.title}</p>
           <Button variant="ghost" size="sm" onClick={() => (checked === questions.length ? void finish().catch(() => {}) : setLeaving(true))}>Selesai</Button>
         </div>
@@ -83,14 +83,14 @@ export function PracticeRoom({ attempt }: { attempt: Attempt }) {
         </div>
       </header>
 
-      <main id="konten" className="mx-auto grid max-w-3xl gap-6 px-4 py-6">
+      <main id="konten" className="mx-auto grid max-w-3xl grid-cols-1 gap-6 px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <h1 ref={heading} tabIndex={-1} className="text-heading font-bold outline-none">Soal {index + 1} dari {questions.length}</h1>
           <SubtestTag code={question.category.code} name={question.subcategory.name} />
         </div>
         {question.is_ai && <Notice tone="warn"><Sparkles className="mr-1.5 inline size-4" aria-hidden />Soal ini dibuat AI dan belum diperiksa peninjau. Kuncinya bisa keliru.</Notice>}
 
-        <div className="grid gap-6 leading-[1.65]" style={{ fontSize }}>
+        <div className="grid grid-cols-1 gap-6 leading-[1.65]" style={{ fontSize }}>
           <QuestionContent question={question} />
           {question.feedback
             ? <OptionReview options={question.options.map((option) => ({ ...option, weight: question.feedback!.weights[option.id] }))} selected={question.selected_option_id} method={methodOf(question.feedback.weights)} />

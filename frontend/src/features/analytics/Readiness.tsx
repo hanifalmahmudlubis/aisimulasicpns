@@ -17,7 +17,7 @@ export function ReadinessSummary({ readiness }: Props) {
       <>
         <h2 className="text-heading font-bold">Skor kesiapan</h2>
         <p className="mt-2 text-ink-soft">Butuh {readiness.exams_needed} simulasi lagi supaya estimasinya masuk akal.</p>
-        <Button asChild variant="secondary" className="mt-4"><Link to="/ujian">Pilih paket simulasi</Link></Button>
+        <Button asChild variant="light" className="mt-4"><Link to="/ujian">Pilih paket simulasi</Link></Button>
       </>
     )
   }

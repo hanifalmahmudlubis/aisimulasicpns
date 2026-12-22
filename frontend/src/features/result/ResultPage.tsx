@@ -53,10 +53,10 @@ function ResultView({ result }: { result: Result }) {
         )}
       </header>
 
-      {result.finish_reason === 'expired' && <Notice tone="info">Waktu habis, jadi jawaban yang sudah tersimpan dikumpulkan otomatis.</Notice>}
-      {result.finish_reason === 'forced' && <Notice tone="info">Sesi ini dikumpulkan oleh pengelola.</Notice>}
+      {result.finish_reason === 'timeout' && <Notice tone="info">Waktu habis, jadi jawaban yang sudah tersimpan dikumpulkan otomatis.</Notice>}
+      {result.finish_reason === 'admin' && <Notice tone="info">Sesi ini dikumpulkan oleh pengelola.</Notice>}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Panel className="grid content-start gap-6">
           <h2 className="text-heading font-bold">{practice ? 'Hasil per subtes' : `Nilai per subtes${result.passing_grade_name ? `, jalur ${result.passing_grade_name}` : ''}`}</h2>
           {result.sections.map((section) => <ScoreBar key={section.category_code} section={section} />)}

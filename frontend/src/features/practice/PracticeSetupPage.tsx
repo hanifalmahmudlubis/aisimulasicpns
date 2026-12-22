@@ -26,17 +26,17 @@ export function PracticeSetupPage() {
 }
 
 function Setup({ categories }: { categories: Category[] }) {
-  const [params, setParams] = useSearchParams()
+  const all = categories.flatMap((category) => category.subcategories)
+  // `?materi=1,2` dari analitik dan rencana belajar hanya mengisi pilihan awal.
+  const [params] = useSearchParams()
+  const [selected, setSelected] = useState(() => new Set((params.get('materi') ?? '').split(',').map(Number).filter((id) => all.some((row) => row.id === id && row.question_count > 0))))
   const [count, setCount] = useState(10)
   const [difficulty, setDifficulty] = useState('')
   const { data: analytics } = useQuery({ queryKey: ['analytics'], queryFn: () => api.get<Analytics>('/analytics') })
   const start = useStart()
 
-  const all = categories.flatMap((category) => category.subcategories)
-  const selected = new Set((params.get('materi') ?? '').split(',').map(Number).filter((id) => all.some((row) => row.id === id && row.question_count > 0)))
   const mastery = new Map(analytics?.mastery.map((row) => [row.subcategory_id, row]))
-  const select = (ids: number[]) => setParams(ids.length ? { materi: ids.join(',') } : {}, { replace: true, preventScrollReset: true })
-  const toggle = (ids: number[], on: boolean) => select(on ? [...new Set([...selected, ...ids])] : [...selected].filter((id) => !ids.includes(id)))
+  const toggle = (ids: number[], on: boolean) => setSelected(new Set(on ? [...selected, ...ids] : [...selected].filter((id) => !ids.includes(id))))
   const available = all.filter((row) => selected.has(row.id)).reduce((sum, row) => sum + row.question_count, 0)
 
   return (
@@ -50,7 +50,7 @@ function Setup({ categories }: { categories: Category[] }) {
               <legend className="sr-only">{category.name}</legend>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <SubtestTag code={category.code} name={category.name} className="text-body" />
-                <Button variant="ghost" size="sm" onClick={() => toggle(ids, !full)}>{full ? 'Batalkan semua' : 'Pilih semua'}<span className="sr-only"> {category.code}</span></Button>
+                <Button variant="ghost" size="sm" className="max-sm:-ml-3" onClick={() => toggle(ids, !full)}>{full ? 'Batalkan semua' : 'Pilih semua'}<span className="sr-only"> {category.code}</span></Button>
               </div>
               <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
                 {category.subcategories.map((row) => {
@@ -76,12 +76,12 @@ function Setup({ categories }: { categories: Category[] }) {
 
       <Panel className="grid gap-5 max-lg:sticky max-lg:bottom-20 max-lg:gap-3 max-lg:p-4 max-lg:shadow-float lg:sticky lg:top-22">
         <p className="font-semibold" role="status">{selected.size === 0 ? 'Pilih minimal satu submateri' : `${selected.size} submateri dipilih`}</p>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-5">
+        <div className={cn('grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-5', selected.size === 0 && 'max-lg:hidden')}>
           <Field label="Jumlah soal"><Select value={count} onChange={(event) => setCount(Number(event.target.value))}>{COUNTS.map((value) => <option key={value}>{value}</option>)}</Select></Field>
           <Field label="Kesulitan"><Select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}><option value="">Campuran</option>{Object.entries(DIFFICULTY).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select></Field>
         </div>
         {selected.size > 0 && available < count && <p className="text-small text-ink-soft">Hanya {available} soal tersedia, jadi latihan akan lebih pendek.</p>}
-        <Button disabled={selected.size === 0} loading={start.isPending} onClick={() => start.mutate({ kind: 'practice', subcategory_ids: [...selected], count, difficulty: (difficulty || undefined) as Difficulty | undefined })}>Mulai latihan</Button>
+        <Button disabled={selected.size === 0} className={cn(selected.size === 0 && 'max-lg:hidden')} loading={start.isPending} onClick={() => start.mutate({ kind: 'practice', subcategory_ids: [...selected], count, difficulty: (difficulty || undefined) as Difficulty | undefined })}>Mulai latihan</Button>
       </Panel>
     </div>
   )

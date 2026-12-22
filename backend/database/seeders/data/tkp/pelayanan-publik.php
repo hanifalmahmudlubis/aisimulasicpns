@@ -75,7 +75,7 @@ return [
     ['medium', 'Warga datang ke kantor Anda menanyakan pengurusan sertifikat tanah, yang sebenarnya menjadi kewenangan instansi lain. Ia sudah dua kali salah tempat dan tampak lelah setelah menempuh perjalanan jauh dengan angkutan umum. Sikap Anda adalah...', [
         'Mencatatkan nama dan alamat instansi yang berwenang beserta jam layanan dan syarat umumnya.',
         'Memberi tahu nama instansi yang berwenang dan menunjukkan arah menuju lokasinya.',
-        'Mengantarnya ke petugas informasi, menyampaikan keperluannya, lalu kembali ke meja kerja Anda.',
+        'Memintanya bertanya kepada petugas informasi di lobi, lalu melanjutkan pekerjaan Anda.',
         'Menyampaikan bahwa urusan tanah bukan bagian kantor ini dan menyarankannya mencari di internet.',
         'Memintanya menunggu pejabat yang belum tentu datang tanpa memberi tahu bahwa ini bukan kewenangan kantor.',
     ], 'Yang diuji adalah kepedulian terhadap kebutuhan warga walau di luar kewenangan. Catatan alamat, jam layanan, dan syarat mencegah ia salah tempat untuk ketiga kalinya. Menyebut nama dan arahnya membantu, tetapi ia bisa kembali gagal karena jam layanan atau syarat. Mengoper ke petugas informasi menunda jawaban yang sudah Anda ketahui. Menyuruhnya mencari di internet melepas tangan, dan membiarkannya menunggu tanpa penjelasan membuang waktunya.'],
@@ -100,7 +100,7 @@ return [
         'Mengembalikan berkasnya, menjelaskan ketentuannya, lalu menyarankannya mendaftar pada periode berikutnya.',
         'Menerima berkas dengan tanggal hari ini dan diam-diam menunggu surat sekolah disusulkan.',
     ], 'Yang diuji adalah membantu maksimal tanpa melanggar aturan. Ikut menghubungi sekolah memberi peluang terbesar melengkapi berkas pada hari yang sama. Memintanya segera ke sekolah itu benar, tetapi ia berjuang sendiri melawan waktu. Bertanya kepada atasan meminta kelonggaran yang tidak disediakan ketentuan. Langsung mengembalikan berkas menyerah padahal tenggat belum lewat, dan menerima berkas tidak lengkap secara diam-diam melanggar aturan serta tidak adil bagi pemohon lain.'],
-    ['hard', 'Anda menghitung bahwa jadwal layanan vaksinasi hewan ternak di kantor kecamatan selalu bentrok dengan hari pasar sehingga banyak peternak tidak datang. Jadwal itu sudah bertahun-tahun dipakai. Apa yang Anda lakukan?', [
+    ['hard', 'Anda mengamati bahwa jadwal layanan vaksinasi hewan ternak di kantor kecamatan selalu bentrok dengan hari pasar sehingga banyak peternak tidak datang. Jadwal itu sudah bertahun-tahun dipakai. Apa yang Anda lakukan?', [
         'Menanyai peternak tentang waktu yang cocok, lalu mengajukan usul jadwal baru beserta datanya kepada atasan.',
         'Mengusulkan kepada atasan agar vaksinasi dipindahkan ke hari yang bukan hari pasar.',
         'Mengumumkan jadwal itu lebih gencar lewat perangkat desa agar peternak dapat mengatur waktunya.',

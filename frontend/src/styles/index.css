@@ -78,6 +78,14 @@
   }
 }
 
+/* Panel sorotan: komponen di dalamnya tetap memakai token yang sama, nilainya saja yang dibalik. */
+@utility panel-brand {
+  --color-ink: #fff;
+  --color-ink-soft: rgb(255 255 255 / 0.82);
+  --color-line: rgb(255 255 255 / 0.22);
+  --color-brand: #fff;
+}
+
 @utility display {
   font-size: var(--text-display);
   line-height: var(--text-display--line-height);

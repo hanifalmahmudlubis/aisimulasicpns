@@ -61,7 +61,7 @@ function Overview({ data }: { data: Analytics }) {
         </Panel>
       </div>
       <div className="grid gap-6">
-        <Panel><ReadinessSummary readiness={data.readiness} /></Panel>
+        <Panel className="on-dark panel-brand border-transparent bg-brand-deep text-white"><ReadinessSummary readiness={data.readiness} /></Panel>
         <Recent />
       </div>
     </div>

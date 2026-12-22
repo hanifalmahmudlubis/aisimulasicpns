@@ -32,12 +32,12 @@ function AnalyticsView({ data }: { data: Analytics }) {
     <>
       <p className="text-ink-soft">Dari <strong className="text-ink">{formatNumber(totals.questions_answered)} jawaban</strong> di {totals.exams} simulasi dan {totals.practices} latihan.</p>
 
-      <Panel className="grid gap-8 lg:grid-cols-2">
+      <Panel className="on-dark panel-brand border-transparent bg-brand-deep text-white grid gap-8 lg:grid-cols-2">
         <div><ReadinessSummary readiness={readiness} /></div>
         {readiness.score !== null && <ReadinessBreakdown readiness={readiness} />}
       </Panel>
 
-      {trend.length > 0 && <Panel><h2 className="mb-4 text-heading font-bold">Nilai total tiap simulasi</h2><TrendChart points={trend} /></Panel>}
+      {trend.length > 1 && <Panel><h2 className="mb-4 text-heading font-bold">Nilai total tiap simulasi</h2><TrendChart points={trend} /></Panel>}
 
       <section className="grid gap-4">
         <div>

@@ -44,19 +44,19 @@ function PackageView({ pack }: { pack: ExamPackage }) {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid gap-6">
           <Table caption={`Susunan ${pack.name}`}>
-            <thead><tr><th scope="col">Subtes</th><th scope="col" className="text-right">Soal</th><th scope="col" className="text-right">Nilai maksimal</th><th scope="col" className="text-right">Ambang</th></tr></thead>
+            <thead><tr><th scope="col">Subtes</th><th scope="col" className="text-right">Soal</th><th scope="col" className="text-right max-sm:hidden">Nilai maksimal</th><th scope="col" className="text-right">Ambang</th></tr></thead>
             <tbody className="tabular-nums">
               {pack.sections.map((section) => (
                 <tr key={section.category_id}>
-                  <td className="min-w-52"><SubtestTag code={section.category_code} name={section.category_name} />
+                  <td className="sm:min-w-52"><SubtestTag code={section.category_code} name={section.category_name} />
                     <p className="mt-1 text-ink-soft">{section.rules.map((rule) => `${rule.subcategory_name} (${rule.question_count})`).join(', ')}</p>
                   </td>
                   <td className="text-right align-top">{section.question_count}</td>
-                  <td className="text-right align-top">{section.max_score}</td>
+                  <td className="text-right align-top max-sm:hidden">{section.max_score}</td>
                   <td className="text-right align-top font-semibold">{minimum(section.category_id) ?? <span aria-label="tidak ada">-</span>}</td>
                 </tr>
               ))}
-              <tr className="font-bold"><td>Total</td><td className="text-right">{pack.question_count}</td><td className="text-right">{pack.max_score}</td><td className="text-right">{grade?.min_total ?? <span aria-label="tidak ada">-</span>}</td></tr>
+              <tr className="font-bold"><td>Total</td><td className="text-right">{pack.question_count}</td><td className="text-right max-sm:hidden">{pack.max_score}</td><td className="text-right">{grade?.min_total ?? <span aria-label="tidak ada">-</span>}</td></tr>
             </tbody>
           </Table>
           <section>
@@ -70,7 +70,7 @@ function PackageView({ pack }: { pack: ExamPackage }) {
           </section>
         </div>
 
-        <Panel className="grid gap-5 lg:sticky lg:top-22">
+        <Panel className="grid gap-5 max-lg:order-first lg:sticky lg:top-22">
           <p><span className="text-[2.5rem] leading-none font-extrabold tabular-nums">{durationFor(pack, user.extended_time)}</span> menit untuk {pack.question_count} soal
             {user.extended_time && pack.extended_duration_minutes && <span className="mt-1 block text-small text-ink-soft">Termasuk akomodasi waktu dari profil Anda.</span>}</p>
           {active ? (

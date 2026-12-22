@@ -38,7 +38,7 @@ export function OptionList({ question, value, onChange, disabled }: {
   disabled?: boolean
 }) {
   return (
-    <fieldset disabled={disabled} className="grid gap-2.5">
+    <fieldset disabled={disabled} className="grid min-w-0 grid-cols-1 gap-2.5">
       <legend className="sr-only">Pilihan jawaban soal {question.position}</legend>
       {question.options.map((option, index) => (
         <label
@@ -61,21 +61,21 @@ export function OptionList({ question, value, onChange, disabled }: {
 export function OptionReview({ options, selected, method }: { options: (Option & { weight: number })[]; selected: number | null; method: ScoringMethod }) {
   const best = Math.max(...options.map((option) => option.weight))
   return (
-    <ul className="grid gap-2.5">
+    <ul className="grid grid-cols-1 gap-2.5">
       {options.map((option, index) => {
         const isBest = option.weight === best
         const mine = option.id === selected
         const wrong = mine && !isBest
         return (
-          <li key={option.id} className={cn('flex items-center gap-3 rounded-control border bg-surface px-3 py-2.5', isBest ? 'border-good bg-good-wash' : wrong ? (method === 'weighted' ? 'border-brand bg-brand-wash' : 'border-bad bg-bad-wash') : 'border-line')}>
+          <li key={option.id} className={cn('flex items-center gap-x-3 gap-y-1 rounded-control border bg-surface px-3 py-2.5 max-sm:flex-wrap', isBest ? 'border-good bg-good-wash' : wrong ? (method === 'weighted' ? 'border-brand bg-brand-wash' : 'border-bad bg-bad-wash') : 'border-line')}>
             <Letter className={cn(isBest && 'border-good bg-good text-white', wrong && (method === 'weighted' ? 'border-brand bg-brand text-white' : 'border-bad bg-bad text-white'))}>
-              {isBest ? <Check className="size-4.5" strokeWidth={3} /> : wrong && method === 'binary' ? <X className="size-4.5" strokeWidth={3} /> : LETTERS[index]}
+              {LETTERS[index]}
             </Letter>
             <OptionBody option={option} letter={LETTERS[index]} />
-            <span className="grid shrink-0 justify-items-end text-small font-semibold">
+            <span className="flex shrink-0 gap-x-4 text-small font-semibold max-sm:basis-full max-sm:pl-11 max-sm:empty:hidden sm:flex-col sm:items-end">
               {method === 'weighted' && <span className="tabular-nums">Nilai {option.weight}</span>}
-              {method === 'binary' && isBest && <span className="text-good">Kunci</span>}
-              {mine && <span className="text-ink-soft">Jawaban Anda</span>}
+              {method === 'binary' && isBest && <span className="flex items-center gap-1 text-good"><Check aria-hidden className="size-4" strokeWidth={3} />Kunci</span>}
+              {mine && <span className={cn('flex items-center gap-1', wrong && method === 'binary' ? 'text-bad' : 'text-ink-soft')}>{wrong && method === 'binary' && <X aria-hidden className="size-4" strokeWidth={3} />}Jawaban Anda</span>}
             </span>
           </li>
         )
