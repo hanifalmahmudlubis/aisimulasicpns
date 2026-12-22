@@ -6,6 +6,18 @@ Platform latihan dan simulasi SKD CPNS dengan aturan [KepmenPANRB 674/2026](http
 
 **Laravel 13 · PostgreSQL · Redis · React 19 · TypeScript · Tailwind 4 · shadcn/ui**
 
+## Bank soal
+
+550 soal baru: 220 menurut kisi-kisi 2026, dan masing-masing 110 menurut kisi-kisi 2021, 2023, dan 2024. Tahun 2022 dan 2025 tidak ada karena tidak ada seleksi CPNS umum ([sumber](docs/PRD.md#bank-soal-lima-tahun-terakhir)).
+
+## Masalah yang diketahui
+
+- **Semua soal baru ditulis dan diperiksa oleh AI.** Belum ada ahli yang meninjau. Fakta pasal UUD 1945, tenggat pelaporan gratifikasi, dan kaidah EYD belum dicocokkan dengan naskah resminya. Tinjau dulu sebelum dipakai umum.
+- Diskusi, analisis, rencana belajar, dan pembuat soal AI diuji dengan jawaban tiruan, belum dengan `ANTHROPIC_API_KEY` sungguhan.
+- Skor kesiapan adalah perkiraan buatan kami, belum dibandingkan dengan data kelulusan.
+- Pembahasan dikunci per akun. Orang yang memakai akun kedua saat ujian tetap bisa membukanya.
+- Aksesibilitas: pilihan jawaban pada soal bergambar hanya punya teks alternatif umum, rincian grafik hanya muncul lewat tetikus, dan belum dicoba dengan pembaca layar sungguhan.
+
 ## Dokumen
 
 | Dokumen | Isi |

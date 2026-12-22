@@ -1,4 +1,4 @@
-import type { Difficulty, ExamPackage, Mode, Outcome } from './types'
+import type { Difficulty, ExamPackage, Mode, Outcome, Subcategory } from './types'
 
 const number = new Intl.NumberFormat('id-ID')
 const date = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -37,3 +37,7 @@ export const FONT_SIZES = [16, 18, 20, 22]
 
 /** Durasi paket untuk peserta ini, termasuk akomodasi waktu. */
 export const durationFor = (pack: ExamPackage, extended: boolean) => (extended && pack.extended_duration_minutes) || pack.duration_minutes
+
+/** Soal yang tersedia untuk satu tahun pola. Soal tanpa tahun cocok untuk semua tahun. */
+export const stockFor = (row: Subcategory, year: string) =>
+  year ? Object.entries(row.questions_by_year).reduce((left, [key, total]) => (key === year ? left : left - total), row.question_count) : row.question_count

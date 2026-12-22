@@ -49,7 +49,7 @@ return [
         'Mengumpulkan data, menjelaskan bahwa isi akun itu keliru, lalu memintanya berhenti mengikuti.',
         'Meminta orang tua membatasi ponselnya, mengatur jam internet, dan mengawasi pergaulannya.',
         'Membuka ponselnya diam-diam dan menghapus akun itu beserta riwayat pencariannya.',
-        'Menunggu sampai ia bosan sendiri karena usia muda memang sering tertarik pada hal baru.',
+        'Menunggu sampai ia bosan sendiri seperti kebanyakan anak muda yang tertarik pada hal baru.',
     ], 'Aspek yang diuji adalah pendekatan bijak terhadap keluarga yang mulai terpapar. Percakapan tanpa menghakimi dan telaah bersama melatihnya berpikir kritis serta memulihkan kedekatan. Bantahan berdata berguna, tetapi nada menyuruh dapat membuatnya menutup diri. Pembatasan ponsel mengurangi paparan tanpa mengubah cara berpikirnya. Menghapus akun diam-diam merusak kepercayaan, dan menunggu ia bosan membiarkan paham kekerasan makin mengakar.'],
     ['easy', 'Anda diajak menyumbang untuk penggalangan dana daring yang menampilkan korban konflik dan narasi membalas pelaku. Penyelenggaranya tidak jelas. Ajakan itu datang dari seorang teman lama Anda. Apa yang Anda lakukan?', [
         'Tidak menyumbang, lalu mengajak teman itu menyalurkan bantuan lewat lembaga resmi yang jelas.',

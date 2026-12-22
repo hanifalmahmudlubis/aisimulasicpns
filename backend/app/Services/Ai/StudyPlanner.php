@@ -4,7 +4,6 @@ namespace App\Services\Ai;
 
 use App\Exceptions\ApiException;
 use App\Models\ExamPackage;
-use App\Models\Setting;
 use App\Models\StudyPlan;
 use App\Models\User;
 use App\Services\Analytics\Mastery;
@@ -34,7 +33,7 @@ class StudyPlanner
         ],
     ];
 
-    public function __construct(private AiClient $ai, private Mastery $mastery, private StudySchedule $schedule) {}
+    public function __construct(private AiClient $ai, private AiQuota $quota, private Mastery $mastery, private StudySchedule $schedule) {}
 
     /** @param  list<int>  $studyDays */
     public function create(User $user, CarbonImmutable $examDate, int $dailyMinutes, array $studyDays): StudyPlan
@@ -74,9 +73,8 @@ class StudyPlanner
     private function write(User $user, Collection $mastery, array $items, int $dailyMinutes, int $tryoutMinutes): array
     {
         $fallback = ['summary' => $this->defaultSummary($mastery, $dailyMinutes, $tryoutMinutes), 'source' => 'rule', 'focuses' => []];
-        $aiPlansToday = $user->studyPlans()->where('source', 'ai')->where('created_at', '>=', today())->count();
 
-        if (! $this->ai->isEnabled() || $aiPlansToday >= Setting::get('ai_daily_generations')) {
+        if (! $this->ai->isEnabled()) {
             return $fallback;
         }
 
@@ -84,7 +82,8 @@ class StudyPlanner
         $lines = $ids->map(fn ($count, $id) => "- id $id: {$mastery[$id]['category_code']} {$mastery[$id]['name']}, penguasaan ".($mastery[$id]['mastery'] ?? 'belum ada data').", target {$mastery[$id]['target']}, $count sesi");
 
         try {
-            $data = $this->ai->json(self::SYSTEM, "Waktu belajar $dailyMinutes menit per hari.\nSubmateri dalam jadwal:\n".$lines->implode("\n"), self::SCHEMA);
+            $prompt = "Waktu belajar $dailyMinutes menit per hari.\nSubmateri dalam jadwal:\n".$lines->implode("\n");
+            $data = $this->quota->wait($user, 'plan', fn () => $this->ai->json(self::SYSTEM, $prompt, self::SCHEMA));
         } catch (ApiException) {
             return $fallback;
         }

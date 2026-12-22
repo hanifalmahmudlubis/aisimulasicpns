@@ -208,11 +208,13 @@ class OperationsAdminTest extends AdminTestCase
             app(FinishSession::class)->handle($this->startExam($this->userAs(), $package), FinishReason::Submitted)->update(['finished_at' => $finishedAt]);
         }
         $this->startExam($this->userAs(), $package);
+        // Stok pola lama tidak boleh menutupi kekurangan pola terbaru.
+        $this->makeQuestion($this->subcategory('nasionalisme')->id, attributes: ['pattern_year' => 2021]);
         $this->actingRole('peninjau');
 
         $data = $this->getJson('/api/v1/admin/dashboard')->assertOk()->json('data');
 
-        $this->assertSame([5, 1, 1, 2, 1], [$data['users'], $data['active_sessions'], $data['exams_today'], $data['questions_published'], $data['questions_in_review']]);
+        $this->assertSame([5, 1, 1, 3, 1], [$data['users'], $data['active_sessions'], $data['exams_today'], $data['questions_published'], $data['questions_in_review']]);
         $this->assertCount(14, $data['daily']);
         $this->assertSame(['date' => now()->toDateString(), 'exams' => 1, 'practices' => 0], $data['daily'][13]);
         $this->assertSame([1, 0], [$data['daily'][0]['exams'], $data['daily'][1]['exams']]);

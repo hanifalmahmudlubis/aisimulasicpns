@@ -10,11 +10,11 @@ return [
         'Menyerahkan hasil AI apa adanya dan membiarkan atasan memeriksanya sendiri sebelum acara.',
     ], 'Aspek yang diuji adalah pemanfaatan teknologi secara bijak. AI mempercepat kerangka, sedangkan kebenaran fakta dan kesesuaian isi tetap dijamin manusia. Memeriksa sebagian fakta masih menyisakan kemungkinan keliru di bagian lain. Menyusun sendiri dari awal aman, tetapi memboroskan waktu yang sempit. Sambutan lama belum tentu cocok dengan acara ini, dan hasil AI yang diserahkan apa adanya dapat memuat informasi keliru atas nama instansi.'],
     ['hard', 'Rekan Anda hendak menempelkan daftar nama, alamat, dan diagnosis pasien ke layanan AI publik agar dibuatkan ringkasan cepat. Ringkasan dibutuhkan sore ini. Ia meminta pendapat Anda. Apa yang Anda lakukan?', [
-        'Mencegahnya, lalu membantu meringkas data itu dengan aplikasi kantor agar tetap selesai sore ini.',
+        'Mencegahnya karena data itu rahasia, lalu membantu meringkasnya dengan aplikasi kantor sore ini.',
         'Mengingatkan bahwa data pasien bersifat rahasia dan memintanya membuat ringkasan secara manual.',
         'Melaporkan rencana itu kepada atasan dan menyerahkan kepadanya keputusan tentang cara meringkas data tersebut.',
         'Menyarankannya menghapus kolom nama, menempelkan sisa datanya ke layanan itu, lalu menghapus riwayat percakapan.',
-        'Membiarkannya karena ringkasan mendesak dan yang bertanggung jawab atas data itu adalah rekan Anda.',
+        'Membiarkannya agar ringkasan cepat selesai dan menyerahkan tanggung jawab datanya kepada rekan Anda.',
     ], 'Soal menguji keamanan data dan etika digital. Mencegah sambil membantu lewat aplikasi kantor melindungi pasien sekaligus memenuhi tenggat. Mengingatkan saja benar, tetapi rekan dibiarkan mengejar tenggat sendirian. Melapor ke atasan mencegah kebocoran, hanya saja melempar persoalan yang bisa Anda selesaikan saat itu juga. Menghapus kolom nama masih menyisakan alamat dan diagnosis yang dapat mengenali pasien, dan menghapus riwayat tidak menjamin data hilang.'],
     ['easy', 'Seorang rekan senior kesulitan memakai aplikasi surat elektronik yang baru diterapkan sehingga sering meminta Anda mengirimkan suratnya. Ia sangat berpengalaman dalam urusan persuratan, sementara Anda juga memiliki pekerjaan sendiri. Sikap Anda adalah...', [
         'Mendampinginya berlatih bertahap dengan panduan ringkas sampai ia mampu mengirim surat sendiri.',
@@ -77,7 +77,7 @@ return [
         'Meminta rekan yang menguasai fitur itu membuatkan rumus agar rekap bulan depan selesai lebih cepat.',
         'Mempelajari fitur itu nanti ketika beban pekerjaan sedang longgar sambil tetap merekap secara manual.',
         'Mengusulkan pembelian aplikasi presensi baru, menyusun perkiraan biayanya, dan mengajukannya kepada atasan.',
-        'Tetap merekap secara manual karena hasilnya terbukti benar dan atasan tidak mempersoalkannya.',
+        'Tetap merekap secara manual selama hasilnya benar dan atasan tidak mempersoalkannya.',
     ], 'Aspek yang diuji adalah inisiatif menguasai teknologi untuk efisiensi. Belajar, menguji terhadap cara lama, dan berbagi menghasilkan peningkatan yang aman dan meluas. Meminta dibuatkan rumus mempercepat, tetapi Anda tetap bergantung pada orang lain. Menunda belajar tanpa waktu yang jelas berisiko tidak pernah terjadi. Membeli aplikasi baru menambah biaya padahal fitur yang ada mencukupi, dan bertahan dengan cara manual menolak perbaikan sama sekali.'],
     ['medium', 'Anda diminta mengisi konten media sosial instansi. Foto kegiatan bantuan menampilkan wajah anak-anak penerima dengan alamat di spanduk. Atasan meminta unggahan tersebut sudah terbit hari ini juga. Sikap Anda adalah...', [
         'Memilih foto yang menjaga martabat penerima dan menyamarkan wajah anak serta alamat di spanduk.',

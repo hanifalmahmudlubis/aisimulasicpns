@@ -7,7 +7,7 @@ return [
         'Mengirim ulang laporan yang sudah diperbaiki tanpa menyebut bagian yang berubah.',
         'Mengganti berkas di folder bersama dengan versi yang benar tanpa memberi tahu atasan.',
         'Menyiapkan versi perbaikan, menyimpannya, dan menyerahkannya bila atasan menanyakan angkanya.',
-        'Membiarkan laporan itu karena selisihnya kecil dan dapat dikoreksi pada periode berikutnya.',
+        'Membiarkan laporan itu dan mengoreksi selisihnya yang kecil pada periode berikutnya.',
     ], 'Aspek yang diuji adalah akuntabilitas. Menyebut letak kesalahan dan mengirim perbaikannya memastikan atasan tidak memakai angka keliru di rapat. Mengirim revisi tanpa menyebut apa yang salah berisiko diabaikan sehingga versi lama tetap terpakai. Mengganti berkas diam-diam memperbaiki data, tetapi atasan mungkin sudah menyimpan versi lama. Menunggu ditanya menyembunyikan kesalahan yang sudah Anda ketahui, dan membiarkannya membuat pimpinan memutuskan dengan data keliru.'],
     ['medium', 'Atasan meminta Anda menaikkan angka capaian kegiatan dalam laporan agar target unit terlihat terpenuhi. Data lapangan menunjukkan capaian baru tiga perempat. Laporan tersebut harus diserahkan paling lambat lusa. Apa yang Anda lakukan?', [
         'Menolak dengan hormat, lalu menawarkan penjelasan kendala dan rencana memenuhi target yang tersisa.',

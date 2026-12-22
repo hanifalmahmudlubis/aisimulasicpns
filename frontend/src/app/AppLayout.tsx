@@ -49,7 +49,7 @@ function Notifications() {
         </Button>
       </MenuTrigger>
       <MenuContent className="max-h-96 w-80 overflow-y-auto">
-        {data.length === 0 && <p className="p-3 text-small text-ink-soft">Belum ada notifikasi.</p>}
+        {data.length === 0 && <MenuItem disabled className="p-3 text-ink-soft data-disabled:cursor-default data-disabled:opacity-100">Belum ada notifikasi.</MenuItem>}
         {data.map((item) => (
           <MenuItem key={item.id} asChild={!!item.url} className="grid gap-0.5 py-2.5" onSelect={item.url ? undefined : (event) => event.preventDefault()}>
             {item.url ? <Link to={item.url}><NotificationText item={item} /></Link> : <NotificationText item={item} />}

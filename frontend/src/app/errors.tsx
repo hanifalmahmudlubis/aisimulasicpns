@@ -2,8 +2,10 @@ import type { ReactNode } from 'react'
 import { Link, useRouteError } from 'react-router'
 import { Logo } from '@/components/brand'
 import { Button } from '@/components/ui/button'
+import { useTitle } from '@/lib/hooks'
 
 function Message({ title, children, action }: { title: string; children: string; action: ReactNode }) {
+  useTitle(title)
   return (
     <main id="konten" tabIndex={-1} className="mx-auto grid min-h-dvh max-w-lg content-center justify-items-start gap-4 p-6 outline-none">
       <Logo />

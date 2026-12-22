@@ -23,7 +23,7 @@ export function PlanItemRow({ item }: { item: StudyPlanItem }) {
   const name = item.kind === 'practice' ? item.subcategory_name! : item.kind === 'tryout' ? 'Simulasi penuh' : 'Tinjau pembahasan'
   return (
     <li className="flex items-start gap-3 py-3">
-      <input type="checkbox" checked={!!item.done_at} disabled={toggle.isPending} onChange={(event) => toggle.mutate({ item, done: event.target.checked })} aria-label={`Tandai selesai: ${name}`} className="mt-1 size-5 shrink-0 accent-brand" />
+      <input type="checkbox" checked={!!item.done_at} disabled={toggle.isPending} onChange={(event) => toggle.mutate({ item, done: event.target.checked })} aria-label={`Tandai selesai: ${name}`} className="mt-0.5 size-6 shrink-0 accent-brand" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <p className={item.done_at ? 'text-ink-soft line-through' : 'font-semibold'}>{name}<span className="font-normal text-ink-soft">, {item.minutes} menit</span></p>

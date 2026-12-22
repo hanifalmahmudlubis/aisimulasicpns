@@ -55,8 +55,9 @@ class ExamSessionController extends Controller
         ]);
         $package = ExamPackage::withStructure()->where('is_published', true)->where('slug', $data['package'])->firstOrFail();
         $gradeId = $data['passing_grade_id'] ?? $request->user()->default_passing_grade_id;
-        $grade = PassingGrade::with('items')->where('exam_type_id', $package->exam_type_id)
-            ->where(fn ($query) => $gradeId ? $query->whereKey($gradeId) : $query->where('is_default', true))->first();
+        // Pilihan di profil bisa berasal dari jenis ujian lain; saat itu dipakai ambang batas bawaan.
+        $grades = PassingGrade::with('items')->where('exam_type_id', $package->exam_type_id)->get();
+        $grade = $grades->find($gradeId) ?? $grades->firstWhere('is_default', true);
 
         return $this->attempt($start->exam($request->user(), $package, ExamMode::from($data['mode']), $grade));
     }
@@ -69,12 +70,13 @@ class ExamSessionController extends Controller
             'subcategory_ids.*' => ['integer', 'exists:subcategories,id'],
             'count' => ['required_without:ai_generation_id', 'integer', 'between:5,50'],
             'difficulty' => ['nullable', Rule::enum(Difficulty::class)],
+            'pattern_year' => ['nullable', 'integer', 'between:0,9999'],
         ]);
         $user = $request->user();
 
         return $this->attempt(isset($data['ai_generation_id'])
             ? $start->similar($user, AiGeneration::where('user_id', $user->id)->where('audience', AiGeneration::PRACTICE)->findOrFail($data['ai_generation_id']))
-            : $start->practice($user, $data['subcategory_ids'], $data['count'], Difficulty::tryFrom($data['difficulty'] ?? '')));
+            : $start->practice($user, $data['subcategory_ids'], $data['count'], Difficulty::tryFrom($data['difficulty'] ?? ''), $data['pattern_year'] ?? null));
     }
 
     public function show(ExamSession $session, ExamGate $gate): AttemptResource

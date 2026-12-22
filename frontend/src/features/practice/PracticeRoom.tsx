@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Logo } from '@/components/brand'
 import { OptionList, OptionReview, QuestionContent } from '@/components/question'
@@ -35,6 +35,8 @@ export function PracticeRoom({ attempt }: { attempt: Attempt }) {
   const [fontSize] = useLocalSetting('kisi:ukuran-soal', 18)
   const enteredAt = useRef(Date.now())
   const heading = useRef<HTMLHeadingElement>(null)
+  const next = useRef<HTMLButtonElement>(null)
+  const submitting = useRef(false)
   const question = questions[index]
   const checked = questions.filter((item) => item.feedback).length
   const last = index === questions.length - 1
@@ -43,7 +45,11 @@ export function PracticeRoom({ attempt }: { attempt: Attempt }) {
     mutationFn: (option: number) => api.put<SavedAnswer>(`/exam-sessions/${attempt.id}/answers/${question.position}`, {
       option_id: option, is_flagged: question.is_flagged, revision: question.revision + 1, seconds_spent: Math.min(7200, Math.round((Date.now() - enteredAt.current) / 1000)),
     }),
-    onSuccess: (saved) => setQuestions((all) => all.map((item) => (item.position === saved.position ? { ...item, ...saved } : item))),
+    onSuccess: (saved) => {
+      setQuestions((all) => all.map((item) => (item.position === saved.position ? { ...item, ...saved } : item)))
+      // Tombol "Periksa jawaban" hilang; fokus pindah ke langkah berikutnya, hasilnya dibacakan region aria-live.
+      requestAnimationFrame(() => next.current?.focus({ preventScroll: true }))
+    },
     onError: toastError,
   })
 
@@ -52,15 +58,19 @@ export function PracticeRoom({ attempt }: { attempt: Attempt }) {
     setChoice(null)
     enteredAt.current = Date.now()
     window.scrollTo({ top: 0 })
-    heading.current?.focus({ preventScroll: true })
   }
 
+  useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [index])
+
   async function finish() {
+    if (submitting.current) return
+    submitting.current = true
     try {
       client.setQueryData(['result', attempt.id], await api.post<Result>(`/exam-sessions/${attempt.id}/submit`))
       for (const key of ['analytics', 'sessions']) void client.invalidateQueries({ queryKey: [key] })
       await navigate(`/sesi/${attempt.id}/hasil`, { replace: true, state: { fresh: true } })
     } catch (error) {
+      submitting.current = false
       toastError(error)
       throw error
     }
@@ -83,9 +93,9 @@ export function PracticeRoom({ attempt }: { attempt: Attempt }) {
         </div>
       </header>
 
-      <main id="konten" className="mx-auto grid max-w-3xl grid-cols-1 gap-6 px-4 py-6">
+      <main id="konten" tabIndex={-1} className="mx-auto grid max-w-3xl grid-cols-1 gap-6 px-4 py-6 outline-none">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <h1 ref={heading} tabIndex={-1} className="text-heading font-bold outline-none">Soal {index + 1} dari {questions.length}</h1>
+          <h1 key={index} ref={heading} tabIndex={-1} className="text-heading font-bold outline-none">Soal {index + 1} dari {questions.length}</h1>
           <SubtestTag code={question.category.code} name={question.subcategory.name} />
         </div>
         {question.is_ai && <Notice tone="warn"><Sparkles className="mr-1.5 inline size-4" aria-hidden />Soal ini dibuat AI dan belum diperiksa peninjau. Kuncinya bisa keliru.</Notice>}
@@ -112,8 +122,8 @@ export function PracticeRoom({ attempt }: { attempt: Attempt }) {
         <div className="flex items-center gap-3">
           <Button variant="secondary" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label="Soal sebelumnya" className="max-sm:size-11 max-sm:px-0"><ChevronLeft aria-hidden /><span className="max-sm:hidden">Sebelumnya</span></Button>
           {!question.feedback && <Button className="max-sm:flex-1" disabled={choice === null} loading={check.isPending} onClick={() => check.mutate(choice!)}>Periksa jawaban</Button>}
-          {!last && <Button variant={question.feedback ? 'primary' : 'ghost'} onClick={() => goTo(index + 1)} className={cn(question.feedback && 'max-sm:flex-1')}>{question.feedback ? 'Soal berikutnya' : 'Lewati'}<ChevronRight aria-hidden /></Button>}
-          {last && question.feedback && <Button className="max-sm:flex-1" onClick={() => (checked === questions.length ? void finish().catch(() => {}) : setLeaving(true))}>Lihat hasil</Button>}
+          {!last && <Button ref={question.feedback ? next : undefined} variant={question.feedback ? 'primary' : 'ghost'} onClick={() => goTo(index + 1)} className={cn(question.feedback && 'max-sm:flex-1')}>{question.feedback ? 'Soal berikutnya' : 'Lewati'}<ChevronRight aria-hidden /></Button>}
+          {last && question.feedback && <Button ref={next} className="max-sm:flex-1" onClick={() => (checked === questions.length ? void finish().catch(() => {}) : setLeaving(true))}>Lihat hasil</Button>}
         </div>
       </main>
 

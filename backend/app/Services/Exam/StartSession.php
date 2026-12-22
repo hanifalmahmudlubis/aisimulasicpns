@@ -5,7 +5,6 @@ namespace App\Services\Exam;
 use App\Enums\Difficulty;
 use App\Enums\ExamMode;
 use App\Enums\JobStatus;
-use App\Enums\QuestionStatus;
 use App\Exceptions\ApiException;
 use App\Models\AiGeneration;
 use App\Models\Category;
@@ -29,7 +28,7 @@ class StartSession
             return $active;
         }
 
-        $ranked = $this->rank($user, $package->sections->flatMap->rules->pluck('question_count', 'subcategory_id'));
+        $ranked = $this->rank($user, $package->sections->flatMap->rules->pluck('question_count', 'subcategory_id'), $package->pattern_year);
         $questionIds = $package->sections->flatMap(function ($section) use ($ranked, $package) {
             $ids = $section->rules->flatMap(function ($rule) use ($ranked) {
                 $picked = $ranked->get($rule->subcategory_id, collect())->take($rule->question_count);
@@ -62,12 +61,12 @@ class StartSession
         }
     }
 
-    public function practice(User $user, array $subcategoryIds, int $count, ?Difficulty $difficulty): ExamSession
+    public function practice(User $user, array $subcategoryIds, int $count, ?Difficulty $difficulty, ?int $year = null): ExamSession
     {
         $this->gate->assertNoActiveExam($user);
 
         // Diurutkan per peringkat agar soal terbagi rata di antara submateri yang dipilih.
-        $ids = $this->rank($user, collect($subcategoryIds)->mapWithKeys(fn ($id) => [$id => $count]), $difficulty)
+        $ids = $this->rank($user, collect($subcategoryIds)->mapWithKeys(fn ($id) => [$id => $count]), $year, $difficulty)
             ->flatten(1)->sortBy('rank')->take($count)->pluck('id');
 
         return $this->startPractice($user, $ids, null);
@@ -81,7 +80,7 @@ class StartSession
             throw new ApiException('invalid_transition', 409, 'Soal belum selesai dibuat.');
         }
 
-        return $this->startPractice($user, $generation->questions()->where('status', '<>', QuestionStatus::Rejected)->pluck('id'), 'Soal serupa');
+        return $this->startPractice($user, $generation->questions()->availableTo($user)->pluck('id'), 'Soal serupa');
     }
 
     private function startPractice(User $user, Collection $questionIds, ?string $title): ExamSession
@@ -107,13 +106,13 @@ class StartSession
      * @param  Collection<int, int>  $counts  [subcategory_id => jumlah]
      * @return Collection<int, Collection<int, object{id: int, subcategory_id: int, rank: int}>>
      */
-    private function rank(User $user, Collection $counts, ?Difficulty $difficulty = null): Collection
+    private function rank(User $user, Collection $counts, ?int $year, ?Difficulty $difficulty = null): Collection
     {
         $seen = DB::table('exam_answers')->join('exam_sessions', 'exam_sessions.id', '=', 'exam_answers.exam_session_id')
             ->where('exam_sessions.user_id', $user->id)
             ->groupBy('question_id')->select('question_id', DB::raw('count(*) as times'));
 
-        $ranked = Question::inBank()
+        $ranked = Question::inBank()->ofPattern($year)
             ->leftJoinSub($seen, 'seen', 'seen.question_id', '=', 'questions.id')
             ->whereIn('subcategory_id', $counts->keys())
             ->when($difficulty, fn ($query) => $query->where('difficulty', $difficulty))
@@ -132,15 +131,19 @@ class StartSession
     {
         return DB::transaction(function () use ($user, $mode, $questionIds, $config, $package) {
             // Kunci dulu, baru baca opsi: editor yang sedang mengganti opsi soal ini harus selesai lebih dulu.
-            DB::table('questions')->whereIn('id', $questionIds)->orderBy('id')->lock('for key share')->pluck('id');
+            $available = Question::availableTo($user)->whereKey($questionIds)->orderBy('id')->lock('for key share')->pluck('id');
+            if ($available->count() < $questionIds->count()) {
+                throw new ApiException('questions_changed', 409, 'Bank soal baru saja diperbarui. Coba mulai lagi.');
+            }
             $options = DB::table('question_options')->whereIn('question_id', $questionIds)->orderBy('position')->get(['id', 'question_id'])->groupBy('question_id');
 
+            $now = now();
             $session = $user->examSessions()->create([
                 'exam_package_id' => $package?->id,
                 'mode' => $mode,
                 'config' => $config,
-                'started_at' => now(),
-                'ends_at' => $config['duration_seconds'] ? now()->addSeconds($config['duration_seconds']) : null,
+                'started_at' => $now,
+                'ends_at' => $config['duration_seconds'] ? $now->copy()->addSeconds($config['duration_seconds']) : null,
             ]);
 
             DB::table('exam_answers')->insert($questionIds->values()->map(function ($id, $index) use ($session, $options, $package) {

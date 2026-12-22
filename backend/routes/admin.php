@@ -89,7 +89,7 @@ Route::where([
 
     Route::middleware('can:questions.generate')->controller(AiGenerationController::class)->group(function () {
         Route::get('ai-generations', 'index');
-        Route::post('ai-generations', 'store');
+        Route::post('ai-generations', 'store')->middleware('throttle:ai');
     });
 
     Route::middleware('can:sessions.monitor')->controller(ExamSessionController::class)->group(function () {

@@ -108,7 +108,6 @@ export function ExamRoom({ attempt, onPaused }: { attempt: Attempt; onPaused: (a
     sessionStorage.setItem(`kisi:posisi:${id}`, String(position))
     setCurrent(position)
     window.scrollTo({ top: 0 })
-    heading.current?.focus({ preventScroll: true })
   }, [current, id, questions.length, store])
 
   const choose = (option: number) => option !== answer.option && store.change(question.position, { option }, spent())
@@ -134,14 +133,18 @@ export function ExamRoom({ attempt, onPaused }: { attempt: Attempt; onPaused: (a
     }
   }, [client, id, navigate, store])
 
+  const [pausing, setPausing] = useState(false)
   async function pause() {
+    setPausing(true)
     await store.flush(4000)
     if (store.hasPending) {
       toast.error('Masih ada jawaban yang belum terkirim. Tunggu sampai tersambung sebelum menjeda.')
-      return
-    }
-    await api.post<Attempt>(`/exam-sessions/${id}/pause`).then(onPaused).catch(toastError)
+    } else await api.post<Attempt>(`/exam-sessions/${id}/pause`).then(onPaused).catch(toastError)
+    setPausing(false)
   }
+
+  // Fokus ke judul setiap soal berganti, supaya pembaca layar menyebut nomor barunya.
+  useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [question.position, pressure.needsFullscreen])
 
   useEffect(() => {
     store.start()
@@ -204,15 +207,15 @@ export function ExamRoom({ attempt, onPaused }: { attempt: Attempt; onPaused: (a
         <div className="mx-auto flex h-15 max-w-7xl items-center gap-3 px-4 md:px-6">
           <p className="min-w-0 flex-1 truncate font-bold">{attempt.title}</p>
           <SaveStatus state={state} />
-          {attempt.mode === 'tryout' && <Button variant="ghost" size="sm" onClick={() => void pause()} aria-label="Jeda simulasi"><Pause aria-hidden /><span className="max-sm:hidden">Jeda</span></Button>}
+          {attempt.mode === 'tryout' && <Button variant="ghost" size="sm" onClick={() => void pause()} disabled={pausing} aria-label="Jeda simulasi"><Pause aria-hidden /><span className="max-sm:hidden">Jeda</span></Button>}
           <Timer deadline={deadline} onExpire={() => void finish().catch(() => {})} />
         </div>
       </header>
 
       <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_19.5rem]">
-        <main id="konten" className="flex flex-col px-4 py-5 md:px-6 md:py-7">
+        <main id="konten" tabIndex={-1} className="flex flex-col px-4 py-5 outline-none md:px-6 md:py-7">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <h1 ref={heading} tabIndex={-1} className="text-heading font-bold outline-none">Soal {question.position}</h1>
+            <h1 key={question.position} ref={heading} tabIndex={-1} className="text-heading font-bold outline-none">Soal {question.position}</h1>
             <SubtestTag code={question.category.code} name={question.subcategory.name} />
           </div>
           <div className="mt-4 grid grid-cols-1 gap-6 pb-6 leading-[1.65]" style={{ fontSize }}>

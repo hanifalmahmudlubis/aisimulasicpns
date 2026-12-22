@@ -12,10 +12,15 @@ use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Writer\XLSX\Writer;
 use RuntimeException;
 use Throwable;
+use ZipArchive;
 
 /** Format Excel untuk impor soal: templat dan pembacaannya. */
 class QuestionSheet
 {
+    private const MAX_UNZIPPED_BYTES = 50 * 1024 * 1024;
+
+    private const MAX_COLUMNS = 50;
+
     public const LETTERS = ['a', 'b', 'c', 'd', 'e'];
 
     private const REQUIRED = [
@@ -23,14 +28,14 @@ class QuestionSheet
     ];
 
     private const COLUMNS = [
-        'kode_subtes', 'kode_submateri', 'kesulitan', 'soal', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'opsi_e', 'kunci',
+        'kode_subtes', 'kode_submateri', 'kesulitan', 'tahun_pola', 'soal', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'opsi_e', 'kunci',
         'bobot_a', 'bobot_b', 'bobot_c', 'bobot_d', 'bobot_e', 'pembahasan', 'sumber', 'lisensi',
     ];
 
     private const EXAMPLES = [
-        ['TIU', 'berhitung', 'mudah', 'Hasil dari 15 × 4 + 20 adalah ...', '60', '70', '80', '90', '100', 'C',
+        ['TIU', 'berhitung', 'mudah', '', 'Hasil dari 15 × 4 + 20 adalah ...', '60', '70', '80', '90', '100', 'C',
             '', '', '', '', '', 'Kerjakan perkalian lebih dulu: 15 × 4 = 60, lalu 60 + 20 = 80.', 'Tim penyusun', 'Milik platform'],
-        ['TKP', 'pelayanan-publik', 'sedang', 'Seorang warga lanjut usia kesulitan mengisi formulir di loket Anda saat antrean panjang. Sikap Anda ...',
+        ['TKP', 'pelayanan-publik', 'sedang', '', 'Seorang warga lanjut usia kesulitan mengisi formulir di loket Anda saat antrean panjang. Sikap Anda ...',
             'Mendampingi warga tersebut mengisi formulir sambil meminta rekan membantu antrean',
             'Menunjukkan contoh pengisian lalu melayani warga berikutnya',
             'Memintanya menunggu sampai antrean berkurang',
@@ -66,16 +71,19 @@ class QuestionSheet
         $options->SHOULD_PRESERVE_EMPTY_ROWS = true;
         $reader = new Reader($options);
         $rows = [];
+        $tooMany = false;
 
         try {
+            $this->assertReasonableSize($path);
             $reader->open($path);
             foreach ($reader->getSheetIterator() as $sheet) {
                 foreach ($sheet->getRowIterator() as $number => $row) {
-                    $values = array_map($this->valueOf(...), $row->getCells());
+                    $values = array_map($this->valueOf(...), array_slice($row->getCells(), 0, self::MAX_COLUMNS));
                     if (array_filter($values, fn ($value) => $value !== null) !== []) {
                         $rows[$number] = $values;
                     }
-                    if (count($rows) > $maxRows + 1) {
+                    // Nomor baris juga dibatasi: satu sel di baris dua miliar membuat pembaca mengulang dua miliar baris kosong.
+                    if ($tooMany = count($rows) > $maxRows + 1 || $number > $maxRows + 1000) {
                         break;
                     }
                 }
@@ -87,11 +95,26 @@ class QuestionSheet
             $reader->close();
         }
 
-        if (count($rows) > $maxRows + 1) {
+        if ($tooMany) {
             throw new RuntimeException("Maksimal $maxRows baris per berkas. Bagi menjadi beberapa berkas.");
         }
 
         return $this->named($rows);
+    }
+
+    /** Berkas 5 MB bisa mengembang menjadi beberapa GB saat dibuka. */
+    private function assertReasonableSize(string $path): void
+    {
+        $zip = new ZipArchive;
+        if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+            throw new RuntimeException('Bukan berkas xlsx.');
+        }
+        $size = array_sum(array_map(fn (int $i) => $zip->statIndex($i)['size'], $zip->numFiles ? range(0, $zip->numFiles - 1) : []));
+        $zip->close();
+
+        if ($size > self::MAX_UNZIPPED_BYTES) {
+            throw new RuntimeException('Isi berkas terlalu besar.');
+        }
     }
 
     /** Teks sebuah sel, atau null bila kosong. */

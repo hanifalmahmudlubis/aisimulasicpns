@@ -38,7 +38,7 @@ class Mastery
         $stats = DB::query()->fromSub($recent, 'recent')->where('age', '<=', self::WINDOW)
             ->groupBy('subcategory_id')->selectRaw('subcategory_id, count(*) as answered, sum(ratio) as total')->get()->keyBy('subcategory_id');
 
-        return Subcategory::with('category')->whereRelation('category.examType', 'is_active', true)->get()
+        return Subcategory::with('category')->where('is_current', true)->whereRelation('category.examType', 'is_active', true)->get()
             ->sortBy([['category.position', 'asc'], ['position', 'asc']])->values()
             ->map(function (Subcategory $subcategory) use ($stats) {
                 $answered = (int) ($stats[$subcategory->id]->answered ?? 0);

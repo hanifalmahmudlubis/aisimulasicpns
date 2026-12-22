@@ -44,6 +44,21 @@ Submateri 2026 (berubah dari 2024):
 
 > **Sumber.** Bagian ini dibaca langsung dari [PDF KepmenPANRB 674/2026 di JDIH](https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf), Lampiran I huruf F dan Lampiran II, pada 22 Desember 2026. Urutan peringkat berasal dari pengumuman instansi, bukan dari dokumen ini. Keputusan tersebut **tidak mengatur jumlah soal per submateri**, jadi distribusi bawaan kami adalah pilihan produk, bukan aturan BKN.
 
+### Bank soal lima tahun terakhir
+
+Periode 2021 sampai 2025, di samping 2026. Soal ujian asli bersifat rahasia dan tidak pernah dipublikasikan, jadi yang ditiru adalah **kisi-kisi tahun itu**, bukan soalnya.
+
+| Tahun | Seleksi CPNS umum | Acuan | Soal bawaan |
+|---|---|---|---:|
+| 2021 | Ada | [KepmenPANRB 1023/2021](https://data-jdih.menpan.go.id/dokumen/2021kepmenpanrb1023.pdf) | 110 |
+| 2022 | Tidak ada; pemerintah memprioritaskan PPPK | [KemenPANRB](https://www.menpan.go.id/site/berita-terkini/menteri-tjahjo-pemerintah-fokus-merekrut-pppk-di-tahun-2022) | |
+| 2023 | Ada | [KepmenPANRB 651/2023](https://data-jdih.menpan.go.id/dokumen/2023kepmenpanrb651.pdf) | 110 |
+| 2024 | Ada | [KepmenPANRB 321/2024](https://data-jdih.menpan.go.id/dokumen/2024kepmenpanrb321.pdf) | 110 |
+| 2025 | Tidak ada | Pemberitaan media | |
+| 2026 | Ada | KepmenPANRB 674/2026 | 220 |
+
+Keputusan 2021, 2023, dan 2024 memuat materi, jumlah soal, waktu, bobot, dan ambang batas umum yang sama. Bedanya dengan 2026 hanya di TIU: ada Analogi Kata dan Ketidaksamaan Gambar, belum ada Penalaran Induktif dan Penalaran Matriks. Jumlah soal per submateri adalah pilihan produk.
+
 ## 3. Target pengguna
 
 | Persona | Situasi | Kebutuhan utama |
@@ -145,7 +160,7 @@ Prioritas: **P0** wajib untuk rilis pertama, **P1** ikut rilis pertama bila wakt
 
 ## 8. Cakupan
 
-**MVP (rilis ini):** seluruh FR P0 di atas dan bank soal orisinal yang mencakup semua submateri.
+**MVP (rilis ini):** seluruh FR P0 di atas dan bank soal orisinal yang mencakup semua submateri 2026 dan pola 2021, 2023, serta 2024.
 
 **Belum dikerjakan:**
 

@@ -19,7 +19,7 @@ class QuestionResource extends JsonResource
     {
         return [
             ...$this->only([
-                'id', 'difficulty', 'content', 'image_path', 'image_url', 'explanation', 'status', 'origin', 'source', 'license',
+                'id', 'difficulty', 'pattern_year', 'content', 'image_path', 'image_url', 'explanation', 'status', 'origin', 'source', 'license',
                 'review_note', 'replaces_id', 'reviewed_at', 'published_at', 'created_at',
             ]),
             'subcategory' => $this->subcategory->only(['id', 'name']),
@@ -29,6 +29,7 @@ class QuestionResource extends JsonResource
             'created_by' => $this->creator?->name,
             'reviewed_by' => $this->reviewer?->name,
             'usage_count' => $this->answers_count,
+            'version' => $this->version(),
         ];
     }
 }

@@ -15,7 +15,9 @@ class PauseSession
     public function pause(ExamSession $session): ExamSession
     {
         return $this->change($session, SessionStatus::InProgress, fn (ExamSession $locked) => [
-            'status' => SessionStatus::Paused, 'paused_at' => now(),
+            'status' => SessionStatus::Paused,
+            // Kolomnya tanpa pecahan detik. Dibulatkan ke atas agar jeda singkat berulang tidak menambah waktu.
+            'paused_at' => now()->ceilSecond(),
         ]);
     }
 

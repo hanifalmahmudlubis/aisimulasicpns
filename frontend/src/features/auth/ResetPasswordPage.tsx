@@ -4,8 +4,10 @@ import { Notice } from '@/components/ui/display'
 import { Field, PasswordInput } from '@/components/ui/field'
 import { api } from '@/lib/api'
 import { formValues, useSubmit } from '@/lib/form'
+import { useTitle } from '@/lib/hooks'
 
 export function ResetPasswordPage() {
+  useTitle('Buat kata sandi baru')
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const token = params.get('token')

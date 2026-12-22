@@ -9,7 +9,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([RoleSeeder::class, CatalogSeeder::class, QuestionSeeder::class]);
+        $this->call([RoleSeeder::class, CatalogSeeder::class, PastYearPackageSeeder::class, QuestionSeeder::class]);
 
         if (app()->isLocal()) {
             foreach (['peserta' => 'Rani Lestari', 'editor' => 'Dimas Pratama', 'peninjau' => 'Sari Wulandari', 'admin' => 'Admin Kisi'] as $role => $name) {

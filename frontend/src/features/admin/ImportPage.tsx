@@ -29,7 +29,7 @@ export function ImportPage() {
       />
       <Panel>
         <form onSubmit={(event) => { event.preventDefault(); upload.mutate(event.currentTarget) }} className="flex flex-wrap items-end gap-3">
-          <Field label="Berkas Excel (.xlsx, maksimum 5 MB)" error={upload.errors.file} className="min-w-0 flex-1 basis-64">
+          <Field label="Berkas Excel (.xlsx, maksimum 5 MB)" hint="Kolom tahun_pola boleh kosong. Isi bila soal mengikuti kisi-kisi tahun tertentu, misalnya 2024." error={upload.errors.file} className="min-w-0 flex-1 basis-64">
             <Input type="file" name="file" accept=".xlsx" required className="py-2 text-small" />
           </Field>
           <Button type="submit" size="sm" className="h-11" loading={upload.isPending}>Unggah berkas</Button>

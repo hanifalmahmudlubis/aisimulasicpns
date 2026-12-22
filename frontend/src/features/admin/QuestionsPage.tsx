@@ -13,6 +13,7 @@ export function QuestionFlags({ question }: { question: AdminQuestion }) {
   return (
     <>
       {question.origin === 'ai' && <Badge tone="brand"><Sparkles aria-hidden />Buatan AI</Badge>}
+      {question.pattern_year && <Badge>Pola {question.pattern_year}</Badge>}
       {question.is_private && <Badge tone="warn"><Lock aria-hidden />Soal privat peserta</Badge>}
     </>
   )
@@ -35,6 +36,7 @@ export function QuestionsPage() {
         <FilterSelect label="Subtes" name="category_id" value={values.category_id} options={categories.map((item) => [item.id, item.code])} />
         <FilterSelect label="Submateri" name="subcategory_id" value={values.subcategory_id} options={categories.flatMap((item) => item.subcategories.map((sub): [number, string] => [sub.id, `${item.code}: ${sub.name}`]))} />
         <FilterSelect label="Kesulitan" name="difficulty" value={values.difficulty} options={DIFFICULTY} />
+        <FilterInput label="Tahun pola" name="pattern_year" type="number" defaultValue={values.pattern_year} />
         <FilterSelect label="Asal" name="origin" value={values.origin} options={ORIGIN} />
       </Filters>
       <DataTable
@@ -46,7 +48,7 @@ export function QuestionsPage() {
         row={(question) => (
           <tr key={question.id}>
             <td className="min-w-64">
-              <Link to={`/admin/soal/${question.id}`} className="line-clamp-2 font-semibold text-brand hover:underline">{question.content}</Link>
+              <Link to={`/admin/soal/${question.id}`} className="line-clamp-2 min-h-6 font-semibold text-brand hover:underline">{question.content}</Link>
               <span className="mt-1 flex flex-wrap gap-1"><QuestionFlags question={question} /></span>
             </td>
             <td><SubtestTag code={question.category.code} /><span className="block">{question.subcategory.name}</span></td>

@@ -49,6 +49,7 @@ class ExamPackageController extends Controller
             'exam_type_id' => ['sometimes', 'required', 'integer', 'exists:exam_types,id'],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::unique('exam_packages')->ignore($package)],
+            'pattern_year' => ['nullable', 'integer', 'between:2000,2100'],
             'description' => ['nullable', 'string', 'max:2000'],
             'duration_minutes' => ['required', 'integer', 'between:1,600'],
             'extended_duration_minutes' => ['nullable', 'integer', 'gte:duration_minutes', 'max:1200'],
@@ -63,13 +64,13 @@ class ExamPackageController extends Controller
             'sections.*.rules' => ['required', 'array', 'min:1', 'max:100'],
             'sections.*.rules.*.subcategory_id' => ['required', 'integer', 'distinct'],
             'sections.*.rules.*.question_count' => ['required', 'integer', 'between:1,200'],
-        ], attributes: ['sections' => 'subtes', 'sections.*.rules' => 'distribusi soal', 'sections.*.rules.*.question_count' => 'jumlah soal']);
+        ], attributes: ['sections' => 'subtes', 'sections.*.rules' => 'distribusi soal', 'sections.*.rules.*.question_count' => 'jumlah soal', 'pattern_year' => 'tahun pola']);
 
         $sections = array_values($data['sections']);
         $typeId = $data['exam_type_id'] ?? $package->exam_type_id ?? Category::whereKey($sections[0]['category_id'])->value('exam_type_id');
         $rules = $this->checkStructure($sections, $typeId);
         if ($data['is_published'] ?? $package->is_published) {
-            $this->checkStock($rules);
+            $this->checkStock($rules, array_key_exists('pattern_year', $data) ? $data['pattern_year'] : $package->pattern_year);
         }
 
         DB::transaction(function () use ($data, $sections, $typeId, $package) {
@@ -126,9 +127,9 @@ class ExamPackageController extends Controller
         return $errors ? throw ValidationException::withMessages($errors) : $rules;
     }
 
-    private function checkStock(array $rules): void
+    private function checkStock(array $rules, ?int $year): void
     {
-        $stock = Question::inBank()->whereIn('subcategory_id', array_keys($rules))
+        $stock = Question::inBank()->ofPattern($year)->whereIn('subcategory_id', array_keys($rules))
             ->groupBy('subcategory_id')->selectRaw('subcategory_id, count(*) as total')->pluck('total', 'subcategory_id');
         $short = array_filter($rules, fn ($rule, $id) => $stock->get($id, 0) < $rule['count'], ARRAY_FILTER_USE_BOTH);
 

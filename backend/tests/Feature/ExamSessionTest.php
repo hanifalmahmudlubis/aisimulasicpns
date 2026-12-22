@@ -7,9 +7,12 @@ use App\Models\ExamAnswer;
 use App\Models\ExamPackage;
 use App\Models\ExamResult;
 use App\Models\ExamSession;
+use App\Models\ExamType;
 use App\Models\PassingGrade;
+use App\Models\Question;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -194,6 +197,96 @@ class ExamSessionTest extends TestCase
 
         $this->travel(5)->minutes();
         $this->assertSame(900, $this->postJson("/api/v1/exam-sessions/{$data['id']}/submit")->json('data.duration_seconds'));
+    }
+
+    public function test_jeda_singkat_berulang_tidak_menambah_waktu(): void
+    {
+        $id = $this->start()->json('data.id');
+        $end = ExamSession::find($id)->ends_at;
+
+        foreach (range(1, 5) as $_) {
+            $this->travelTo(now()->addSecond()->setMicrosecond(900000));
+            $this->postJson("/api/v1/exam-sessions/$id/pause")->assertOk();
+            $this->travelTo(now()->addMilliseconds(200));
+            $this->postJson("/api/v1/exam-sessions/$id/resume")->assertOk();
+        }
+        $this->assertTrue($end->equalTo(ExamSession::find($id)->ends_at));
+    }
+
+    public function test_soal_yang_berubah_saat_simulasi_dimulai_tidak_ikut_terpakai(): void
+    {
+        // Editor menarik satu soal tepat sebelum soal-soal terpilih dikunci.
+        $done = false;
+        DB::connection()->beforeExecuting(function (string $query) use (&$done) {
+            if (! $done && str_contains($query, 'for key share')) {
+                $done = true;
+                DB::table('questions')->update(['status' => 'draft']);
+            }
+        });
+
+        $this->start()->assertStatus(409)->assertJsonPath('code', 'questions_changed');
+        $this->assertTrue($done);
+        $this->assertSame(0, ExamSession::count());
+    }
+
+    public function test_paket_dan_latihan_memakai_soal_sesuai_tahun_pola(): void
+    {
+        $subcategory = $this->package->sections()->first()->rules()->first()->subcategory_id;
+        $year = fn (array $data) => Question::whereIn('id', ExamAnswer::where('exam_session_id', $data['id'])->pluck('question_id'))->where('subcategory_id', $subcategory)->pluck('pattern_year')->unique()->sort()->values()->all();
+        Question::where('subcategory_id', $subcategory)->update(['pattern_year' => 2026]);
+        $old = collect(range(1, 5))->map(fn () => $this->makeQuestion($subcategory, attributes: ['pattern_year' => 2021]));
+        $row = collect($this->getJson('/api/v1/taxonomy')->json('data'))->flatMap->subcategories->firstWhere('id', $subcategory);
+        $this->assertEquals([9, [2026 => 4, 2021 => 5]], [$row['question_count'], $row['questions_by_year']]);
+
+        foreach (range(1, 3) as $_) { // Simulasi ketiga mengulang soal 2026, bukan meminjam soal 2021.
+            $data = $this->start()->assertCreated()->json('data');
+            $this->assertSame([2026], $year($data));
+            $this->postJson("/api/v1/exam-sessions/{$data['id']}/submit");
+        }
+        $this->package->update(['pattern_year' => 2021]);
+        $data = $this->start()->assertCreated()->json('data');
+        $this->assertSame([2021], $year($data));
+        $this->postJson("/api/v1/exam-sessions/{$data['id']}/submit");
+
+        $practice = fn (array $more) => $this->postJson('/api/v1/practice-sessions', ['subcategory_ids' => [$subcategory], 'count' => 9, ...$more])->assertCreated()->json('data');
+        $this->assertSame([2021], $year($practice(['pattern_year' => 2021])));
+        $this->assertSame([2021, 2026], $year($practice([])));
+        $this->postJson('/api/v1/practice-sessions', ['subcategory_ids' => [$subcategory], 'count' => 5, 'pattern_year' => 99999])->assertJsonValidationErrors('pattern_year');
+
+        // Soal tanpa tahun boleh dipakai paket tahun mana pun.
+        $old->each->update(['pattern_year' => null]);
+        $this->start()->assertCreated();
+    }
+
+    public function test_ambang_batas_dari_jenis_ujian_lain_diganti_bawaan(): void
+    {
+        $foreign = PassingGrade::create(['exam_type_id' => ExamType::where('code', 'SKB')->value('id'), 'name' => 'SKB', 'is_default' => false]);
+        $this->user->update(['default_passing_grade_id' => $foreign->id]);
+
+        $id = $this->start()->assertCreated()->json('data.id');
+        $this->assertSame(PassingGrade::where('is_default', true)->value('name'), ExamSession::find($id)->config['passing_grade']['name']);
+    }
+
+    public function test_sesi_yang_dijeda_tidak_masuk_peringkat(): void
+    {
+        $id = $this->start()->json('data.id');
+        $this->postJson("/api/v1/exam-sessions/$id/pause");
+        $this->travel(5)->minutes();
+        $this->postJson("/api/v1/exam-sessions/$id/resume");
+        $this->postJson("/api/v1/exam-sessions/$id/submit")->assertOk();
+        $this->assertSame([], $this->getJson("/api/v1/leaderboard?package={$this->package->slug}")->assertOk()->json('data'));
+
+        $id = $this->start()->json('data.id');
+        $this->postJson("/api/v1/exam-sessions/$id/submit")->assertOk();
+        $this->assertCount(1, $this->getJson("/api/v1/leaderboard?package={$this->package->slug}")->json('data'));
+    }
+
+    public function test_angka_di_luar_rentang_menjadi_404(): void
+    {
+        $id = $this->start()->json('data.id');
+        $this->answer($id, 99999999999999999, null)->assertNotFound();
+        $this->getJson('/api/v1/ai-generations/99999999999999999999')->assertNotFound();
+        $this->patchJson('/api/v1/study-plan/items/99999999999999999999', ['done' => true])->assertNotFound();
     }
 
     public function test_mode_tekanan_tidak_bisa_dijeda_dan_mencatat_pindah_tab(): void

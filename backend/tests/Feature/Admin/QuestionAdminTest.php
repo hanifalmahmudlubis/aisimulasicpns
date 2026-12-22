@@ -33,15 +33,56 @@ class QuestionAdminTest extends AdminTestCase
 
         $reviewer = $this->actingRole('peninjau');
         $this->postJson(self::URL."/$id/archive")->assertConflict();
-        $this->postJson(self::URL."/$id/review", ['decision' => 'approve'])->assertOk()
+        $review = ['decision' => 'approve', 'version' => $this->getJson(self::URL."/$id")->json('data.version')];
+        $this->postJson(self::URL."/$id/review", $review)->assertOk()
             ->assertJsonPath('data.status', 'published')->assertJsonPath('data.reviewed_by', $reviewer->name)->assertJsonPath('data.published_at', fn ($at) => $at !== null);
-        $this->postJson(self::URL."/$id/review", ['decision' => 'approve'])->assertConflict();
+        $this->postJson(self::URL."/$id/review", $review)->assertConflict();
         $this->assertSame('Soal disetujui', $editor->notifications()->sole()->data['title']);
 
         $change = AuditLog::where('action', 'question.updated')->where('user_id', $reviewer->id)->sole()->changes;
         $this->assertEquals(['from' => 'in_review', 'to' => 'published'], $change['status']);
 
         $this->postJson(self::URL."/$id/archive")->assertOk()->assertJsonPath('data.status', 'archived');
+    }
+
+    public function test_content_changed_while_reviewing_must_be_read_again(): void
+    {
+        $question = $this->makeQuestion($this->subcategory('berhitung')->id, attributes: ['status' => 'in_review']);
+        $this->actingRole('peninjau');
+        $url = self::URL."/$question->id";
+        $read = $this->getJson($url)->json('data.version');
+        $this->postJson("$url/review", ['decision' => 'approve'])->assertJsonValidationErrors('version');
+
+        // Hanya kuncinya yang dipindah; teksnya sama persis.
+        $question->options()->where('position', 1)->update(['weight' => 0]);
+        $question->options()->where('position', 2)->update(['weight' => 1]);
+        $this->postJson("$url/review", ['decision' => 'approve', 'version' => $read])->assertConflict()->assertJsonPath('code', 'content_changed');
+        $this->assertSame('in_review', $question->fresh()->status->value);
+
+        $this->postJson("$url/review", ['decision' => 'approve', 'version' => $this->getJson($url)->json('data.version')])->assertOk();
+    }
+
+    public function test_option_ids_do_not_follow_the_written_order(): void
+    {
+        $this->actingRole('editor');
+        $orders = [];
+        foreach (range(1, 6) as $i) {
+            $data = $this->postJson(self::URL, $this->questionPayload(['content' => "Soal acak $i"]))->assertCreated()->json('data');
+            $this->assertSame('56', $data['options'][0]['content']); // Urutan tampil tetap.
+            $orders[] = array_column($data['options'], 'id');
+        }
+        // Peluang keenamnya kebetulan urut: (1/120)^6.
+        $this->assertNotEmpty(array_filter($orders, fn ($ids) => $ids !== collect($ids)->sort()->values()->all()));
+    }
+
+    public function test_pattern_year_is_saved_filtered_and_optional(): void
+    {
+        $this->actingRole('editor');
+        $id = $this->postJson(self::URL, $this->questionPayload(['pattern_year' => 2023]))->assertCreated()->assertJsonPath('data.pattern_year', 2023)->json('data.id');
+        $this->postJson(self::URL, $this->questionPayload(['content' => 'Tanpa tahun']))->assertJsonPath('data.pattern_year', null);
+        $this->postJson(self::URL, $this->questionPayload(['content' => 'Tahun aneh', 'pattern_year' => 23]))->assertJsonValidationErrors('pattern_year');
+
+        $this->assertSame([$id], $this->getJson(self::URL.'?pattern_year=2023')->json('data.*.id'));
     }
 
     public function test_rejection_needs_a_note_and_reaches_the_author(): void
@@ -52,10 +93,10 @@ class QuestionAdminTest extends AdminTestCase
         $this->actingRole('peninjau');
 
         $this->postJson(self::URL."/$question->id/review", ['decision' => 'reject'])->assertJsonValidationErrors('note');
-        $this->postJson(self::URL."/$question->id/review", ['decision' => 'reject', 'note' => 'Kunci keliru.'])->assertOk()
+        $this->postJson(self::URL."/$question->id/review", ['decision' => 'reject', 'note' => 'Kunci keliru.', 'version' => $question->fresh()->version()])->assertOk()
             ->assertJsonPath('data.status', 'rejected')->assertJsonPath('data.review_note', 'Kunci keliru.')->assertJsonPath('data.published_at', null);
         $this->assertStringContainsString('Kunci keliru.', $editor->notifications()->sole()->data['body']);
-        $this->postJson(self::URL."/$orphan->id/review", ['decision' => 'reject', 'note' => 'Tanpa pembuat.'])->assertOk();
+        $this->postJson(self::URL."/$orphan->id/review", ['decision' => 'reject', 'note' => 'Tanpa pembuat.', 'version' => $orphan->fresh()->version()])->assertOk();
 
         $this->actingAs($editor);
         $this->postJson(self::URL."/$question->id/submit")->assertOk()->assertJsonPath('data.status', 'in_review');
@@ -147,7 +188,7 @@ class QuestionAdminTest extends AdminTestCase
         $this->deleteJson(self::URL."/$waiting->id")->assertNotFound();
         $this->postJson(self::URL."/$hidden->id/submit")->assertNotFound();
 
-        $this->postJson(self::URL."/$waiting->id/review", ['decision' => 'approve'])->assertOk()->assertJsonPath('data.is_private', false);
+        $this->postJson(self::URL."/$waiting->id/review", ['decision' => 'approve', 'version' => $waiting->fresh()->version()])->assertOk()->assertJsonPath('data.is_private', false);
         $this->assertTrue(Question::inBank()->whereKey($waiting->id)->exists());
         $this->assertSame(1, $owner->notifications()->count());
     }

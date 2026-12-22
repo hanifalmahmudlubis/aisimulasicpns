@@ -18,11 +18,12 @@ import type { AdminQuestion } from './types'
 
 type Image = { image_path: string | null; image_url: string | null }
 type OptionDraft = Image & { content: string; weight: number }
-type Draft = Image & { subcategory_id: string; difficulty: Difficulty; content: string; explanation: string; source: string; license: string; options: OptionDraft[] }
+type Draft = Image & { subcategory_id: string; difficulty: Difficulty; pattern_year: string; content: string; explanation: string; source: string; license: string; options: OptionDraft[] }
 
 const toDraft = (question?: AdminQuestion): Draft => ({
   subcategory_id: String(question?.subcategory.id ?? ''),
   difficulty: question?.difficulty ?? 'medium',
+  pattern_year: String(question?.pattern_year ?? ''),
   content: question?.content ?? '',
   image_path: question?.image_path ?? null,
   image_url: question?.image_url ?? null,
@@ -76,11 +77,11 @@ function ImageInput({ label, value, onChange, error, disabled }: { label: string
       <label htmlFor={id} className="text-small font-semibold">{label} <span className="font-normal text-ink-soft">(PNG, JPG, atau WebP, maksimum 2 MB)</span></label>
       <div className="flex flex-wrap items-center gap-3">
         {value.image_url && <img src={value.image_url} alt={`Pratinjau ${label.toLowerCase()}`} className="h-20 w-auto max-w-full rounded-control border border-line bg-white" />}
-        <input id={id} type="file" accept="image/png,image/jpeg,image/webp" disabled={disabled || busy} className="w-full min-w-0 text-small sm:w-auto file:mr-3 file:h-9 file:rounded-control file:border file:border-line-strong file:bg-surface file:px-3 file:font-semibold" onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = '' }} />
+        <input id={id} type="file" aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} accept="image/png,image/jpeg,image/webp" disabled={disabled || busy} className="w-full min-w-0 text-small sm:w-auto file:mr-3 file:h-9 file:rounded-control file:border file:border-line-strong file:bg-surface file:px-3 file:font-semibold" onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = '' }} />
         {value.image_url && !disabled && <Button size="sm" variant="ghost" onClick={() => onChange({ image_path: null, image_url: null })}>Buang gambar</Button>}
       </div>
       {busy && <p role="status" className="text-small text-ink-soft">Mengunggah gambar</p>}
-      {error && <p role="alert" className="text-small font-medium text-bad">{error[0]}</p>}
+      {error && <p id={`${id}-error`} role="alert" className="text-small font-medium text-bad">{error[0]}</p>}
     </div>
   )
 }
@@ -150,6 +151,7 @@ function Editor({ question, categories }: { question?: AdminQuestion; categories
     const body = {
       subcategory_id: Number(draft.subcategory_id) || null,
       difficulty: draft.difficulty,
+      pattern_year: Number(draft.pattern_year) || null,
       content: draft.content,
       image_path: draft.image_path,
       explanation: draft.explanation,
@@ -196,13 +198,16 @@ function Editor({ question, categories }: { question?: AdminQuestion; categories
         <Panel aria-label="Isian soal">
           <form onSubmit={(event) => { event.preventDefault(); submit.reset(); save.mutate() }}>
             <fieldset disabled={locked} className="grid min-w-0 grid-cols-1 gap-5">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <Field label="Submateri" error={errors.subcategory_id}>
                   <Select value={draft.subcategory_id} onChange={(event) => patch({ subcategory_id: event.target.value })}>
                     <option value="">Pilih submateri</option>
                     {question && !known && <option value={question.subcategory.id}>{question.subcategory.name}</option>}
                     <SubcategoryOptions categories={categories} />
                   </Select>
+                </Field>
+                <Field label="Tahun pola" optional hint="Kosongkan bila cocok untuk semua tahun." error={errors.pattern_year}>
+                  <Input type="number" min={2000} max={2100} value={draft.pattern_year} onChange={(event) => patch({ pattern_year: event.target.value })} />
                 </Field>
                 <Field label="Tingkat kesulitan" error={errors.difficulty}>
                   <Select value={draft.difficulty} onChange={(event) => patch({ difficulty: event.target.value as Difficulty })}>

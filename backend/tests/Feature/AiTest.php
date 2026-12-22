@@ -8,11 +8,13 @@ use App\Models\AiGeneration;
 use App\Models\AiMessage;
 use App\Models\Category;
 use App\Models\ExamPackage;
+use App\Models\PassingGrade;
 use App\Models\Question;
 use App\Models\Setting;
 use App\Models\Subcategory;
 use App\Models\User;
 use App\Services\Ai\AiClient;
+use App\Services\Ai\AiQuota;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
@@ -168,10 +170,10 @@ class AiTest extends TestCase
         $this->getJson("/api/v1/exam-sessions/$id/answers/1/discussion")->assertOk()->assertJsonCount(4, 'data.messages')->assertJsonPath('data.remaining_today', 28);
     }
 
-    public function test_batas_harian_dan_kegagalan_tidak_memotong_jatah(): void
+    public function test_setiap_panggilan_memotong_jatah_harian_termasuk_yang_gagal(): void
     {
         $this->fakeAi('GAGAL', '!menolak', 'Berhasil');
-        Setting::create(['key' => 'ai_daily_messages', 'value' => 1]);
+        Setting::create(['key' => 'ai_daily_messages', 'value' => 3]);
         $id = $this->finishedPractice();
 
         $this->ask($id)->assertStatus(503)->assertJsonPath('code', 'ai_unavailable');
@@ -179,9 +181,37 @@ class AiTest extends TestCase
         $this->assertSame(0, AiMessage::count());
         $this->ask($id)->assertCreated();
         $this->ask($id)->assertStatus(429)->assertJsonPath('code', 'ai_quota');
+        $this->assertCount(3, $this->sent);
 
         $this->travel(1)->days();
-        $this->getJson("/api/v1/exam-sessions/$id/answers/1/discussion")->assertJsonPath('data.remaining_today', 1);
+        $this->getJson("/api/v1/exam-sessions/$id/answers/1/discussion")->assertJsonPath('data.remaining_today', 3);
+    }
+
+    public function test_analisis_hasil_dan_generator_admin_ikut_dibatasi(): void
+    {
+        $this->fakeAi('Analisis.');
+        Setting::create(['key' => 'ai_daily_generations', 'value' => 1]);
+        [$first, $second] = [$this->finishedPractice(), $this->finishedPractice()];
+        $this->postJson("/api/v1/exam-sessions/$first/insight")->assertOk();
+        $this->postJson("/api/v1/exam-sessions/$second/insight")->assertStatus(429)->assertJsonPath('code', 'ai_quota');
+
+        $editor = $this->userAs('editor');
+        foreach (range(1, 50) as $_) {
+            app(AiQuota::class)->take($editor, 'bank');
+        }
+        $this->actingAs($editor)->postJson('/api/v1/admin/ai-generations', ['subcategory_id' => $this->subcategory->id, 'difficulty' => 'easy', 'count' => 1])
+            ->assertStatus(429)->assertJsonPath('code', 'ai_quota');
+        $this->assertSame(0, AiGeneration::count());
+    }
+
+    public function test_satu_peserta_hanya_menahan_satu_panggilan(): void
+    {
+        $this->fakeAi('Jawaban');
+        $id = $this->finishedPractice();
+
+        // Permintaan kedua datang selagi yang pertama masih ditunggu.
+        app(AiQuota::class)->wait($this->user, 'discussion', fn () => $this->ask($id)->assertStatus(429)->assertJsonPath('code', 'ai_busy'));
+        $this->ask($id)->assertCreated();
     }
 
     public function test_tanpa_kunci_api_pesannya_jelas(): void
@@ -203,6 +233,19 @@ class AiTest extends TestCase
         $this->postJson("/api/v1/exam-sessions/$id/insight")->assertOk();
         $this->assertCount(1, $this->sent);
         $this->getJson("/api/v1/exam-sessions/$id/result")->assertJsonPath('data.insight', 'Analisis Anda.');
+    }
+
+    public function test_analisis_tidak_menyebut_jalur_khusus(): void
+    {
+        $this->fakeAi('Analisis.');
+        $grade = PassingGrade::where('name', 'like', '%isabilitas%')->firstOrFail();
+        $id = $this->postJson('/api/v1/exam-sessions', ['mode' => 'tryout', 'package' => ExamPackage::first()->slug, 'passing_grade_id' => $grade->id])->assertCreated()->json('data.id');
+        $this->postJson("/api/v1/exam-sessions/$id/submit")->assertOk();
+        $this->postJson("/api/v1/exam-sessions/$id/insight")->assertOk();
+
+        $body = (string) $this->sent[0]['request']->getBody();
+        $this->assertStringContainsString('Total minimal 286', $body);
+        $this->assertStringNotContainsStringIgnoringCase('disabilitas', $body);
     }
 
     private function generated(string $content, array $weights, ?array $texts = null): array

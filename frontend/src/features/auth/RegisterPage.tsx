@@ -4,11 +4,13 @@ import { Button } from '@/components/ui/button'
 import { Field, Input, PasswordInput } from '@/components/ui/field'
 import { api } from '@/lib/api'
 import { formValues, useSubmit } from '@/lib/form'
+import { useTitle } from '@/lib/hooks'
 import { ME } from '@/lib/query'
 import type { User } from '@/lib/types'
 
 export function RegisterPage() {
   const client = useQueryClient()
+  useTitle('Buat akun')
   const { search } = useLocation()
   // Satu kolom sandi dengan tombol lihat menggantikan konfirmasi yang diketik dua kali.
   const register = useSubmit((values: Record<string, string>) => api.post<User>('/auth/register', { ...values, password_confirmation: values.password }), { onSuccess: (user) => client.setQueryData(ME, user) })

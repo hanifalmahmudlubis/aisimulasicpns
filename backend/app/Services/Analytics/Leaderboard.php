@@ -19,6 +19,9 @@ class Leaderboard
         $order = 'r.total_score desc, '.$codes->keys()->map(fn (int $id) => "s$id.score desc nulls last, ")->implode('').'r.finished_at, r.id';
 
         $best = DB::table('exam_results as r')->where('r.exam_package_id', $package->id)->where('r.mode', '<>', 'practice')
+            // Jeda menggeser batas waktu sementara soal sudah terlihat, jadi sesi yang dijeda tidak sebanding.
+            ->join('exam_sessions as e', 'e.id', '=', 'r.exam_session_id')
+            ->whereRaw("extract(epoch from e.ends_at - e.started_at) <= (e.config->>'duration_seconds')::int")
             ->selectRaw("r.*, row_number() over (partition by r.user_id order by $order) as attempt");
         foreach ($codes as $id => $code) {
             $best->leftJoin("exam_result_sections as s$id", fn ($join) => $join->on("s$id.exam_result_id", 'r.id')->where("s$id.category_id", $id))

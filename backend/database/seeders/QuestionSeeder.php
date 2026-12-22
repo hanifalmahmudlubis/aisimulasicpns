@@ -20,19 +20,23 @@ class QuestionSeeder extends Seeder
     {
         $status = app()->isProduction() ? QuestionStatus::InReview : QuestionStatus::Published;
 
-        foreach (Subcategory::with('category')->get() as $subcategory) {
-            $file = database_path('seeders/data/'.strtolower($subcategory->category->code)."/$subcategory->code.php");
-            if (! is_file($file)) {
-                continue;
-            }
+        $folders = [2026 => 'data'] + array_map(fn ($year) => "data/$year", array_combine($years = array_keys(PastYearPackageSeeder::DECREES), $years));
 
-            foreach (require $file as $row) {
-                DB::transaction(fn () => $this->store($subcategory, $status, ...$row));
+        foreach (Subcategory::with('category')->get() as $subcategory) {
+            foreach ($folders as $year => $folder) {
+                $file = database_path("seeders/$folder/".strtolower($subcategory->category->code)."/$subcategory->code.php");
+                if (! is_file($file)) {
+                    continue;
+                }
+
+                foreach (require $file as $row) {
+                    DB::transaction(fn () => $this->store($subcategory, $year, $status, ...$row));
+                }
             }
         }
     }
 
-    private function store(Subcategory $subcategory, QuestionStatus $status, string $difficulty, string $content, array $options, string $explanation, ?string $figure = null): void
+    private function store(Subcategory $subcategory, int $year, QuestionStatus $status, string $difficulty, string $content, array $options, string $explanation, ?string $figure = null): void
     {
         $weighted = $subcategory->category->scoring_method === ScoringMethod::Weighted;
         $rows = [];
@@ -51,7 +55,7 @@ class QuestionSeeder extends Seeder
         }
 
         $question = Question::create([
-            'subcategory_id' => $subcategory->id, 'difficulty' => $difficulty, 'content' => $content, 'image_path' => $image,
+            'subcategory_id' => $subcategory->id, 'pattern_year' => $year, 'difficulty' => $difficulty, 'content' => $content, 'image_path' => $image,
             'explanation' => $explanation, 'status' => $status, 'origin' => 'ai', 'content_hash' => $hash,
             'source' => 'Tim Kisi, disusun dengan bantuan AI', 'license' => 'Milik platform',
             'published_at' => $status === QuestionStatus::Published ? now() : null,

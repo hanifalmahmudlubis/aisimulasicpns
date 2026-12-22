@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Enums\QuestionStatus;
 use App\Http\Controllers\Controller;
+use App\Models\ExamPackage;
 use App\Models\ExamPackageRule;
 use App\Models\ExamResult;
 use App\Models\ExamSession;
@@ -52,15 +53,18 @@ class DashboardController extends Controller
         });
     }
 
+    /** Hanya pola terbaru: stok pola lama tidak bisa dipakai paket terbaru. */
     private function bank(): Collection
     {
+        $year = ExamPackage::where('is_published', true)->max('pattern_year');
         $needed = ExamPackageRule::join('exam_package_sections as s', 's.id', '=', 'exam_package_rules.exam_package_section_id')
             ->join('exam_packages as p', 'p.id', '=', 's.exam_package_id')
             ->where('p.is_published', true)->whereNull('p.deleted_at')
+            ->where(fn ($query) => $query->where('p.pattern_year', $year)->orWhereNull('p.pattern_year'))
             ->groupBy('subcategory_id')->selectRaw('subcategory_id, max(question_count) as needed')->pluck('needed', 'subcategory_id');
 
-        return Subcategory::with('category')->whereRelation('category.examType', 'is_active', true)
-            ->withCount(['questions as published' => fn ($query) => $query->inBank()])->get()
+        return Subcategory::with('category')->where('is_current', true)->whereRelation('category.examType', 'is_active', true)
+            ->withCount(['questions as published' => fn ($query) => $query->inBank()->ofPattern($year)])->get()
             ->sortBy([['category.position', 'asc'], ['position', 'asc']])->values()
             ->map(fn ($subcategory) => [
                 'subcategory' => $subcategory->name,

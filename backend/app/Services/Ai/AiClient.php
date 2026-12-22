@@ -13,6 +13,9 @@ class AiClient
 {
     private const MAX_TOKENS = 16000;
 
+    /** Termasuk token berpikir; jawabannya sendiri dibatasi 180 kata oleh instruksi. */
+    private const MAX_REPLY_TOKENS = 4000;
+
     /** @param  array  $http  opsi Guzzle tambahan, dipakai tes untuk memalsukan jaringan */
     public function __construct(private array $http = []) {}
 
@@ -21,10 +24,17 @@ class AiClient
         return filled(config('cpns.ai.api_key'));
     }
 
+    public function assertEnabled(): void
+    {
+        if (! $this->isEnabled()) {
+            throw $this->unavailable('ANTHROPIC_API_KEY belum diisi.');
+        }
+    }
+
     /** @param  list<array{role: string, content: string}>  $messages */
     public function reply(string $system, array $messages): AiReply
     {
-        return $this->send($system, $messages, ['effort' => 'low'], 90);
+        return $this->send($system, $messages, ['effort' => 'low'], 90, self::MAX_REPLY_TOKENS);
     }
 
     /** Jawaban JSON menurut skema. Isinya tetap wajib diperiksa pemanggil. */
@@ -37,16 +47,14 @@ class AiClient
         return json_decode($reply->text, true) ?? throw $this->unavailable('Jawaban AI bukan JSON yang sah.');
     }
 
-    private function send(string $system, array $messages, array $output, int $timeout): AiReply
+    private function send(string $system, array $messages, array $output, int $timeout, int $maxTokens = self::MAX_TOKENS): AiReply
     {
-        if (! $this->isEnabled()) {
-            throw $this->unavailable('ANTHROPIC_API_KEY belum diisi.');
-        }
+        $this->assertEnabled();
 
         try {
             // `fallbacks`: bila model menolak karena alasan kebijakan, penyedia mencoba model cadangannya sendiri.
             $message = (new Client(apiKey: config('cpns.ai.api_key')))->beta->messages->create(
-                maxTokens: self::MAX_TOKENS,
+                maxTokens: $maxTokens,
                 messages: $messages,
                 model: config('cpns.ai.model'),
                 cacheControl: ['type' => 'ephemeral'],

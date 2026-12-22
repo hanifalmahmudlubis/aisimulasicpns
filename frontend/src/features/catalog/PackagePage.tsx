@@ -15,7 +15,7 @@ import type { ExamPackage, PassingGrade } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 const MODES = [
-  { value: 'tryout', name: 'Simulasi', points: ['Boleh dijeda, soal disembunyikan selama jeda', 'Lanjut setelah koneksi putus', 'Cocok untuk mengukur kemampuan'] },
+  { value: 'tryout', name: 'Simulasi', points: ['Boleh dijeda, tetapi sesi yang dijeda tidak masuk peringkat', 'Lanjut setelah koneksi putus', 'Cocok untuk mengukur kemampuan'] },
   { value: 'pressure', name: 'Tekanan ujian', points: ['Layar penuh, tanpa jeda', 'Pindah tab dicatat di hasil', 'Cocok menjelang hari ujian'] },
 ] as const
 

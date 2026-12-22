@@ -69,7 +69,7 @@ export function DashboardPage() {
               <section className="grid gap-3" aria-labelledby="stok">
                 <div>
                   <h2 id="stok" className="text-heading font-bold">Stok bank soal</h2>
-                  <p className="text-small text-ink-soft">Kebutuhan dihitung untuk dua simulasi tanpa soal berulang. {short ? `${short} submateri masih kurang.` : 'Semua submateri tercukupi.'}</p>
+                  <p className="text-small text-ink-soft">Untuk dua simulasi paket terbaru tanpa soal berulang. {short ? `${short} submateri masih kurang.` : 'Semua submateri tercukupi.'}</p>
                 </div>
                 {data.bank.length === 0 ? <EmptyState title="Belum ada submateri.">Tambahkan subtes dan submateri di menu Bank soal.</EmptyState> : (
                   <Table caption="Stok bank soal per submateri">

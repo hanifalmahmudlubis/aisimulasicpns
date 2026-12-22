@@ -21,7 +21,7 @@ return [
         'Memindahkan jadwal sesuai permintaannya dan memberi tahu anggota lain tentang perubahan itu.',
         'Mempertahankan jadwal dan mengizinkannya meninggalkan rapat sebentar setiap kali waktu ibadahnya tiba.',
         'Mengadakan pemungutan suara, menghitung pilihan terbanyak, lalu menetapkannya sebagai jadwal tetap.',
-        'Meminta anggota itu menyesuaikan waktu ibadahnya karena rapat melibatkan lebih banyak orang.',
+        'Meminta anggota itu menyesuaikan waktu ibadahnya dengan jadwal sebagian besar peserta rapat.',
     ], 'Aspek yang diuji adalah menghargai keragaman sambil menjaga keharmonisan tim. Pembahasan bersama menghasilkan jadwal yang menghormati ibadah siapa pun dan diterima semua anggota. Memindahkan jadwal langsung menghormati satu orang, tetapi yang lain merasa tidak dilibatkan. Mengizinkannya keluar rapat memberi ruang ibadah sambil membuatnya tertinggal pembahasan. Suara terbanyak dapat mengalahkan kebutuhan satu orang, dan menyuruhnya menggeser ibadah mengorbankan haknya demi kepraktisan.'],
     ['hard', 'Program posyandu di suatu dusun sepi karena sebagian keluarga mengikuti pantangan adat bagi ibu dan bayi untuk keluar rumah pada masa tertentu. Anda petugas kesehatan di sana. Sikap Anda adalah...', [
         'Berdialog dengan tetua adat dan keluarga untuk merancang kunjungan rumah yang menghormati pantangan itu.',
@@ -49,7 +49,7 @@ return [
         'Menyusun sendiri jadwal bergiliran dengan porsi yang adil dan menyampaikannya kepada kedua pihak.',
         'Meminta kedua pihak menulis keluhan resmi untuk diproses kelurahan sesuai urutan dan prosedur.',
         'Meminta tokoh warga asli memimpin musyawarah karena mereka lebih lama mengenal lingkungan itu.',
-        'Meminta pendatang mengalah sementara karena mereka masih perlu menyesuaikan diri.',
+        'Meminta pendatang mengalah dahulu sampai mereka terbiasa dengan aturan setempat.',
     ], 'Aspek yang diuji adalah membangun komunitas yang terintegrasi. Mendengar secara setara dan memandu penyusunan jadwal bersama membuat keputusan diterima dan warga saling mendekat. Jadwal bergiliran buatan sendiri itu adil, tetapi ditetapkan tanpa dialog. Keluhan tertulis netral namun memperpanjang ketegangan yang sudah sebulan. Musyawarah yang dipimpin salah satu pihak tidak netral, dan meminta pendatang mengalah menyimpan bibit konflik baru.'],
     ['medium', 'Seorang rekan baru terbiasa berbicara sangat terus terang sehingga beberapa pegawai yang terbiasa bertutur halus merasa tersinggung. Anda dekat dengan kedua pihak. Suasana tim mulai terasa kaku. Sikap Anda adalah...', [
         'Mempertemukan kedua pihak untuk menyepakati cara memberi masukan yang nyaman bagi semua.',
@@ -91,7 +91,7 @@ return [
         'Sesekali menemaninya makan siang agar ia merasa memiliki teman di kantor.',
         'Mempersilakannya bergabung bila kebetulan berpapasan dengan Anda di ruang makan.',
         'Menyampaikan kepada atasan agar ia lebih sering dilibatkan dalam kegiatan kantor.',
-        'Menghormati kesendiriannya karena mungkin ia memang lebih nyaman tidak diganggu.',
+        'Menghormati kesendiriannya dan menganggap ia memang lebih nyaman tidak diganggu.',
     ], 'Aspek yang diuji adalah membangun hubungan sosial yang hangat. Mengajaknya makan bersama dan mengenalkannya membuka jalan bagi penerimaan oleh seluruh kelompok. Menemaninya sesekali menunjukkan kepedulian, tetapi hubungannya berhenti pada Anda. Mempersilakan bila kebetulan bertemu bergantung pada kebetulan. Melapor kepada atasan menyerahkan keramahan sehari-hari kepada orang lain, dan menganggapnya nyaman sendiri tanpa bertanya membiarkan keterasingan berlanjut.'],
     ['hard', 'Kantor Anda memakai hiasan dan lagu dari satu budaya saja setiap perayaan instansi karena dianggap tradisi. Beberapa pegawai pendatang merasa hanya menjadi penonton. Anda ketua panitia tahun ini. Apa yang Anda lakukan?', [
         'Mengajak pegawai dari beragam latar menyusun acara bersama, mempertahankan tradisi setempat, dan memberi ruang budaya lain.',

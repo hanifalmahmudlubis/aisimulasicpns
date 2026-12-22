@@ -22,12 +22,12 @@ export function LeaderboardPage() {
     <div className="grid gap-6">
       <PageHeader
         title="Peringkat"
-        description={<>Nilai terbaik tiap peserta. Nilai sama diurutkan dari TKP, TIU, lalu TWK, seperti aturan seleksi. {user.show_on_leaderboard ? 'Nama Anda ditampilkan.' : 'Nama Anda disembunyikan.'} <Link to="/pengaturan" className="font-semibold text-brand hover:underline">Ubah</Link></>}
+        description={<>Nilai terbaik tiap peserta. Nilai sama diurutkan dari TKP, TIU, lalu TWK, seperti aturan seleksi. Simulasi yang dijeda tidak dihitung. {user.show_on_leaderboard ? 'Nama Anda ditampilkan.' : 'Nama Anda disembunyikan.'} <Link to="/pengaturan" className="font-semibold text-brand hover:underline">Ubah</Link></>}
         actions={packages.data && packages.data.length > 1 && <Field label="Paket"><Select value={pack?.slug} onChange={(event) => setParams({ paket: event.target.value })}>{packages.data.map((row) => <option key={row.id} value={row.slug}>{row.name}</option>)}</Select></Field>}
       />
       <QueryView query={pack ? board : packages.data ? { ...board, data: [] } : { ...packages, data: undefined }}>
         {(rows) => rows.length === 0
-          ? <EmptyState title="Belum ada peserta di peringkat ini" action={<Button asChild><Link to="/ujian">Pilih paket simulasi</Link></Button>}>Selesaikan satu simulasi untuk menjadi yang pertama.</EmptyState>
+          ? <EmptyState title="Belum ada peserta di peringkat ini" action={<Button asChild><Link to="/ujian">Pilih paket simulasi</Link></Button>}>Selesaikan satu simulasi tanpa jeda untuk menjadi yang pertama.</EmptyState>
           : (
             <Table caption={`Peringkat ${pack?.name}`}>
               <thead><tr><th scope="col">No.</th><th scope="col">Peserta</th><th scope="col" className="text-right">Total</th>{Object.keys(rows[0].sections).map((code) => <th key={code} scope="col" className="text-right">{code}</th>)}<th scope="col">Tanggal</th></tr></thead>

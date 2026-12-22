@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Enums\Difficulty;
-use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\GenerationResource;
 use App\Jobs\GenerateQuestions;
 use App\Models\AiGeneration;
 use App\Models\Subcategory;
 use App\Services\Ai\AiClient;
+use App\Services\Ai\AiQuota;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -26,11 +26,9 @@ class AiGenerationController extends Controller
             ->latest('id')->paginate($data['per_page'] ?? 20));
     }
 
-    public function store(Request $request, AiClient $ai): JsonResponse
+    public function store(Request $request, AiClient $ai, AiQuota $quota): JsonResponse
     {
-        if (! $ai->isEnabled()) {
-            throw new ApiException('ai_unavailable', 503, 'Layanan AI belum diaktifkan.');
-        }
+        $ai->assertEnabled();
         $data = $request->validate([
             'subcategory_id' => ['required', 'integer', 'exists:subcategories,id'],
             'difficulty' => ['required', Rule::enum(Difficulty::class)],
@@ -41,6 +39,7 @@ class AiGenerationController extends Controller
             throw ValidationException::withMessages(['subcategory_id' => 'Submateri bergambar tidak bisa dibuat dengan AI.']);
         }
 
+        $quota->take($request->user(), 'bank');
         $generation = AiGeneration::create([...$data, 'user_id' => $request->user()->id, 'audience' => AiGeneration::BANK]);
         GenerateQuestions::dispatch($generation);
 

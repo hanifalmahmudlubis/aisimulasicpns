@@ -51,4 +51,4 @@ Tes backend memakai database `cpns_test`.
 
 ## Menambah soal bawaan
 
-Satu berkas PHP per submateri di `database/seeders/data/`. Untuk TWK dan TIU **opsi pertama adalah kunci**; untuk TKP opsi ditulis urut bobot 5, 4, 3, 2, 1. Urutan diacak saat seeding dan sekali lagi saat ujian, jadi pembahasan tidak boleh menyebut huruf opsi.
+Satu berkas PHP per submateri di `database/seeders/data/` (pola 2026) dan `database/seeders/data/<tahun>/` (pola tahun lain). `php artisan db:seed` aman diulang: soal yang sudah ada dilewati. Untuk TWK dan TIU **opsi pertama adalah kunci**; untuk TKP opsi ditulis urut bobot 5, 4, 3, 2, 1. Urutan diacak saat seeding dan sekali lagi saat ujian, jadi pembahasan tidak boleh menyebut huruf opsi.

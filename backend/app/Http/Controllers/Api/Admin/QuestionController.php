@@ -19,7 +19,7 @@ use Illuminate\Validation\Rule;
 
 class QuestionController extends Controller
 {
-    private const FIELDS = ['subcategory_id', 'difficulty', 'content', 'image_path', 'explanation', 'source', 'license', 'options'];
+    private const FIELDS = ['subcategory_id', 'difficulty', 'pattern_year', 'content', 'image_path', 'explanation', 'source', 'license', 'options'];
 
     public function __construct(private QuestionWriter $writer, private QuestionWorkflow $workflow) {}
 
@@ -31,6 +31,7 @@ class QuestionController extends Controller
             'category_id' => ['nullable', 'integer'],
             'subcategory_id' => ['nullable', 'integer'],
             'difficulty' => ['nullable', Rule::enum(Difficulty::class)],
+            'pattern_year' => ['nullable', 'integer', 'between:0,9999'],
             'origin' => ['nullable', Rule::enum(QuestionOrigin::class)],
             'per_page' => ['integer', 'between:1,100'],
         ]);
@@ -43,6 +44,7 @@ class QuestionController extends Controller
             ->when($data['category_id'] ?? null, fn ($query, $id) => $query->whereRelation('subcategory', 'category_id', $id))
             ->when($data['subcategory_id'] ?? null, fn ($query, $id) => $query->where('subcategory_id', $id))
             ->when($data['difficulty'] ?? null, fn ($query, $difficulty) => $query->where('difficulty', $difficulty))
+            ->when($data['pattern_year'] ?? null, fn ($query, $year) => $query->where('pattern_year', $year))
             ->when($data['origin'] ?? null, fn ($query, $origin) => $query->where('origin', $origin))
             ->latest('id')->paginate($data['per_page'] ?? 20));
     }
@@ -95,9 +97,10 @@ class QuestionController extends Controller
         $data = $request->validate([
             'decision' => ['required', Rule::in(['approve', 'reject'])],
             'note' => ['nullable', 'string', 'max:1000', 'required_if:decision,reject'],
+            'version' => ['required', 'string'],
         ], attributes: ['note' => 'catatan']);
 
-        return $this->respond($this->workflow->review($question, $request->user(), $data['decision'] === 'approve', $data['note'] ?? null));
+        return $this->respond($this->workflow->review($question, $request->user(), $data['decision'] === 'approve', $data['note'] ?? null, $data['version']));
     }
 
     public function archive(Question $question): QuestionResource

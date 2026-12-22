@@ -28,7 +28,7 @@ function OptionBody({ option, letter }: { option: Option; letter: string }) {
 }
 
 const Letter = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <span aria-hidden className={cn('grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-small font-bold', className)}>{children}</span>
+  <span className={cn('grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-small font-bold', className)}>{children}</span>
 )
 
 export function OptionList({ question, value, onChange, disabled }: {

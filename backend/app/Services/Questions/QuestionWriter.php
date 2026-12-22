@@ -97,6 +97,7 @@ class QuestionWriter
         $validator = Validator::make($data, [
             'subcategory_id' => ['required', 'integer', 'exists:subcategories,id'],
             'difficulty' => ['required', Rule::enum(Difficulty::class)],
+            'pattern_year' => ['nullable', 'integer', 'between:2000,2100'],
             'content' => ['required', 'string', 'max:5000'],
             'image_path' => [$subcategory?->requires_image ? 'required' : 'nullable', ...$image],
             'explanation' => ['required', 'string', 'min:10', 'max:5000'],
@@ -107,7 +108,7 @@ class QuestionWriter
             'options.*.image_path' => $image,
             'options.*.weight' => ['required', 'integer'],
         ], attributes: [
-            'subcategory_id' => 'submateri', 'difficulty' => 'tingkat kesulitan', 'content' => 'soal', 'image_path' => 'gambar soal',
+            'subcategory_id' => 'submateri', 'difficulty' => 'tingkat kesulitan', 'pattern_year' => 'tahun pola', 'content' => 'soal', 'image_path' => 'gambar soal',
             'explanation' => 'pembahasan', 'source' => 'sumber', 'license' => 'lisensi', 'options' => 'opsi', ...$this->optionLabels(),
         ]);
 
@@ -131,8 +132,8 @@ class QuestionWriter
             }
         });
 
-        // Gambar yang tidak dikirim berarti dihapus, sama dengan yang dihitung sidik isinya.
-        return ['image_path' => null, ...$validator->validate()];
+        // Yang tidak dikirim berarti dikosongkan, sama dengan yang dihitung sidik isinya.
+        return ['image_path' => null, 'pattern_year' => null, ...$validator->validate()];
     }
 
     /** "bobot opsi C" lebih mudah dicari di Excel daripada "options.2.weight". */
@@ -159,13 +160,16 @@ class QuestionWriter
     private function writeOptions(Question $question, array $options): void
     {
         // Satu INSERT, bukan lima: impor 2000 baris harus selesai di bawah batas waktu antrean.
-        QuestionOption::insert(array_map(fn ($option, $index) => [
+        $rows = array_map(fn ($option, $index) => [
             'question_id' => $question->id,
             'position' => $index + 1,
             'content' => $option['content'] ?? null,
             'image_path' => $option['image_path'] ?? null,
             'weight' => $option['weight'],
-        ], array_values($options), array_keys(array_values($options))));
+        ], array_values($options), array_keys(array_values($options)));
+
+        // ID berurutan mengikuti urutan tulis. Tanpa diacak, peserta bisa menebak bobot TKP dari ID opsi.
+        QuestionOption::insert(Arr::shuffle($rows));
     }
 
     private function hash(array $data): string

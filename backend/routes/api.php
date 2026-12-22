@@ -43,7 +43,7 @@ Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function ()
 
         Route::prefix('exam-sessions/{session}')->middleware('can:own,session')->group(function () {
             Route::get('/', 'show');
-            Route::put('answers/{position}', 'answer')->whereNumber('position');
+            Route::put('answers/{position}', 'answer')->where('position', '[0-9]{1,4}');
             Route::post('pause', 'pause');
             Route::post('resume', 'resume');
             Route::post('focus-loss', 'focusLoss');
@@ -54,12 +54,12 @@ Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function ()
     });
 
     Route::controller(AiController::class)->group(function () {
-        Route::get('ai-generations/{id}', 'generation')->whereNumber('id');
+        Route::get('ai-generations/{id}', 'generation')->where('id', '[0-9]{1,18}');
 
         Route::prefix('exam-sessions/{session}')->middleware('can:own,session')->group(function () {
-            Route::get('answers/{position}/discussion', 'discussion')->whereNumber('position');
-            Route::post('answers/{position}/discussion', 'ask')->whereNumber('position')->middleware('throttle:ai');
-            Route::post('answers/{position}/similar', 'similar')->whereNumber('position')->middleware('throttle:ai');
+            Route::get('answers/{position}/discussion', 'discussion')->where('position', '[0-9]{1,4}');
+            Route::post('answers/{position}/discussion', 'ask')->where('position', '[0-9]{1,4}')->middleware('throttle:ai');
+            Route::post('answers/{position}/similar', 'similar')->where('position', '[0-9]{1,4}')->middleware('throttle:ai');
             Route::post('insight', 'insight')->middleware('throttle:ai');
         });
     });
@@ -67,7 +67,7 @@ Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function ()
     Route::get('analytics', AnalyticsController::class);
     Route::get('study-plan', [StudyPlanController::class, 'show']);
     Route::post('study-plan', [StudyPlanController::class, 'store'])->middleware('throttle:ai');
-    Route::patch('study-plan/items/{item}', [StudyPlanController::class, 'item']);
+    Route::patch('study-plan/items/{item}', [StudyPlanController::class, 'item'])->where('item', '[0-9]{1,18}');
 
     Route::prefix('admin')->group(base_path('routes/admin.php'));
 });

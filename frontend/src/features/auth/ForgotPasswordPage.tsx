@@ -4,8 +4,10 @@ import { Notice } from '@/components/ui/display'
 import { Field, Input } from '@/components/ui/field'
 import { api } from '@/lib/api'
 import { formValues, useSubmit } from '@/lib/form'
+import { useTitle } from '@/lib/hooks'
 
 export function ForgotPasswordPage() {
+  useTitle('Lupa kata sandi')
   const forgot = useSubmit((values: Record<string, string>) => api.post('/auth/forgot-password', values))
 
   return (

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pause } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { Logo } from '@/components/brand'
 import { Button } from '@/components/ui/button'
@@ -48,14 +49,20 @@ export function SessionPage() {
 }
 
 function PausedScreen({ attempt, onResume }: { attempt: Attempt; onResume: (attempt: Attempt) => void }) {
-  const resume = () => api.post<Attempt>(`/exam-sessions/${attempt.id}/resume`).then(onResume).catch(toastError)
+  const [resuming, setResuming] = useState(false)
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => heading.current?.focus(), [])
+  const resume = () => {
+    setResuming(true)
+    return api.post<Attempt>(`/exam-sessions/${attempt.id}/resume`).then(onResume, (error) => { setResuming(false); toastError(error) })
+  }
   return (
     <main id="konten" tabIndex={-1} className="mx-auto grid min-h-dvh max-w-md content-center justify-items-start gap-4 p-6 outline-none">
       <Pause className="size-9 text-brand" strokeWidth={1.75} aria-hidden />
-      <h1 className="text-title font-bold">Simulasi dijeda</h1>
+      <h1 ref={heading} tabIndex={-1} className="text-title font-bold outline-none">Simulasi dijeda</h1>
       <p className="text-ink-soft">Sisa waktu <strong className="text-ink tabular-nums">{formatClock(attempt.remaining_seconds ?? 0)}</strong> disimpan. Soal disembunyikan sampai Anda melanjutkan.</p>
       <div className="flex flex-wrap gap-3">
-        <Button onClick={() => void resume()}>Lanjutkan simulasi</Button>
+        <Button loading={resuming} onClick={() => void resume()}>Lanjutkan simulasi</Button>
         <Button asChild variant="secondary"><Link to="/dasbor">Ke dasbor</Link></Button>
       </div>
     </main>

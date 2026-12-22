@@ -8,6 +8,7 @@ use App\Http\Resources\PassingGradeResource;
 use App\Models\Category;
 use App\Models\ExamPackage;
 use App\Models\PassingGrade;
+use App\Models\Question;
 use App\Services\Analytics\Leaderboard;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +19,7 @@ class CatalogController extends Controller
 {
     public function packages(Request $request): AnonymousResourceCollection
     {
-        return PackageResource::collection($this->published($request)->orderBy('id')->get());
+        return PackageResource::collection($this->published($request)->orderByRaw('pattern_year desc nulls first, id')->get());
     }
 
     public function package(Request $request, string $slug): PackageResource
@@ -29,13 +30,15 @@ class CatalogController extends Controller
     public function taxonomy(): JsonResponse
     {
         $categories = Category::whereRelation('examType', 'is_active', true)->orderBy('position')
-            ->with(['subcategories' => fn ($query) => $query->withCount(['questions' => fn (Builder $q) => $q->inBank()])])->get();
+            ->with('subcategories')->get();
+        $stock = Question::inBank()->groupBy('subcategory_id', 'pattern_year')->selectRaw('subcategory_id, pattern_year, count(*) as total')->get()->groupBy('subcategory_id');
 
         return response()->json(['data' => $categories->map(fn ($category) => [
             ...$category->only(['id', 'code', 'name', 'scoring_method', 'mastery_target']),
             'subcategories' => $category->subcategories->map(fn ($subcategory) => [
-                ...$subcategory->only(['id', 'code', 'name', 'group_name', 'description', 'requires_image']),
-                'question_count' => $subcategory->questions_count,
+                ...$subcategory->only(['id', 'code', 'name', 'group_name', 'description', 'requires_image', 'is_current']),
+                'question_count' => (int) $stock->get($subcategory->id)?->sum('total'),
+                'questions_by_year' => (object) $stock->get($subcategory->id)?->whereNotNull('pattern_year')->pluck('total', 'pattern_year')->all(),
             ]),
         ])]);
     }

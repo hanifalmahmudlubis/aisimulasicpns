@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { OptionReview, QuestionContent } from '@/components/question'
 import { SubtestTag } from '@/components/subtest'
 import { Button } from '@/components/ui/button'
 import { EmptyState, PageHeader, Panel, QueryView } from '@/components/ui/display'
 import { Field, Textarea } from '@/components/ui/field'
-import { api } from '@/lib/api'
+import { api, ApiError } from '@/lib/api'
 import { DIFFICULTY } from '@/lib/format'
 import { useSubmit } from '@/lib/form'
 import { useTitle } from '@/lib/hooks'
@@ -35,7 +35,12 @@ export function ReviewQueuePage() {
 function Review({ question, total, page, onPage }: { question: AdminQuestion; total: number; page: number; onPage: (page: number) => void }) {
   const refresh = useRefresh()
   const [note, setNote] = useState('')
-  const review = useSubmit((decision: 'approve' | 'reject') => api.post(`/admin/questions/${question.id}/review`, { decision, note: note.trim() || null }), {
+  // Keputusan atau "Lewati" mengganti seluruh kartu; fokus dikembalikan ke isi halaman.
+  useEffect(() => { if (document.activeElement === document.body) document.getElementById('konten')?.focus() }, [])
+  const review = useSubmit((decision: 'approve' | 'reject') => api.post(`/admin/questions/${question.id}/review`, { decision, note: note.trim() || null, version: question.version }).catch(async (error) => {
+    if (error instanceof ApiError && error.code === 'content_changed') await refresh()
+    throw error
+  }), {
     onSuccess: async () => {
       await refresh()
       window.scrollTo({ top: 0 })

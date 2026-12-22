@@ -6,6 +6,7 @@ use App\Enums\JobStatus;
 use App\Jobs\ImportQuestions;
 use App\Models\Question;
 use App\Models\QuestionImport;
+use App\Services\Questions\QuestionSheet;
 use DateTimeImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -13,6 +14,7 @@ use Illuminate\Testing\TestResponse;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
+use ZipArchive;
 
 class QuestionImportTest extends AdminTestCase
 {
@@ -131,6 +133,31 @@ class QuestionImportTest extends AdminTestCase
 
         $this->import([self::HEADER, ...array_fill(0, 2001, $this->row())])->assertJsonPath('data.status', 'failed')
             ->assertJsonPath('data.errors.0.message', fn ($message) => str_contains($message, 'Maksimal 2000 baris'));
+        $this->assertSame(0, Question::count());
+    }
+
+    public function test_files_built_to_exhaust_the_worker_are_refused_quickly(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'impor');
+        $build = function (callable $change) use ($path): string {
+            (new QuestionSheet)->writeTemplate($path);
+            $zip = new ZipArchive;
+            $zip->open($path);
+            $change($zip);
+            $zip->close();
+
+            return file_get_contents($path);
+        };
+        $this->beforeApplicationDestroyed(fn () => @unlink($path));
+        $sheet = 'xl/worksheets/sheet1.xml';
+
+        $started = microtime(true);
+        $this->uploadContent($build(fn ($zip) => $zip->addFromString($sheet, preg_replace('/<row r="3"/', '<row r="2000000000"', $zip->getFromName($sheet)))));
+        $this->assertStringContainsString('Maksimal 2000 baris', QuestionImport::latest('id')->first()->errors[0]['message']);
+
+        $this->uploadContent($build(fn ($zip) => $zip->addFromString('xl/besar.xml', str_repeat('0', 51 * 1024 * 1024))));
+        $this->assertSame('failed', QuestionImport::latest('id')->first()->status->value);
+        $this->assertLessThan(10, microtime(true) - $started);
         $this->assertSame(0, Question::count());
     }
 

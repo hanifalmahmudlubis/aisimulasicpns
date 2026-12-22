@@ -6,7 +6,7 @@ import type { Attempt, Difficulty } from '@/lib/types'
 
 type Start =
   | { kind: 'exam'; mode: 'tryout' | 'pressure'; package: string; passing_grade_id?: number }
-  | { kind: 'practice'; subcategory_ids: number[]; count: number; difficulty?: Difficulty }
+  | { kind: 'practice'; subcategory_ids: number[]; count: number; difficulty?: Difficulty; pattern_year?: number }
   | { kind: 'practice'; ai_generation_id: number }
 
 /** Mulai ujian atau latihan lalu buka layarnya. */

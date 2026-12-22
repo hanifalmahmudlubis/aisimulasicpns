@@ -18,7 +18,7 @@ export function DashboardPage() {
   useTitle('Dasbor')
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <PageHeader title={`Halo, ${user.name.split(' ')[0]}`} />
       <QueryView query={analytics}>
         {(data) => (data.totals.exams === 0 && data.totals.practices === 0 ? <FirstStep /> : <Overview data={data} />)}
@@ -44,13 +44,13 @@ function FirstStep() {
 function Overview({ data }: { data: Analytics }) {
   const start = useStart()
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div className="grid gap-6">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-6">
         <Today />
         <Panel>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-heading font-bold">Perlu diperkuat</h2>
-            <Link to="/analitik" className="text-small font-semibold text-brand hover:underline">Semua submateri</Link>
+            <Link to="/analitik" className="py-0.5 text-small font-semibold text-brand hover:underline">Semua submateri</Link>
           </div>
           {data.weaknesses.length === 0 ? <p className="mt-2 text-ink-soft">Belum ada kelemahan yang terbukti. Sistem butuh minimal 5 jawaban di satu submateri untuk menilainya.</p> : (
             <>
@@ -60,7 +60,7 @@ function Overview({ data }: { data: Analytics }) {
           )}
         </Panel>
       </div>
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         <Panel className="on-dark panel-brand border-transparent bg-brand-deep text-white"><ReadinessSummary readiness={data.readiness} /></Panel>
         <Recent />
       </div>
@@ -87,7 +87,7 @@ function Today() {
       {items.length > 0
         ? <ul className="mt-2 divide-y divide-line">{items.map((item) => <PlanItemRow key={item.id} item={item} />)}</ul>
         : <p className="mt-2 text-ink-soft">Tidak ada jadwal hari ini.{next && ` Sesi berikutnya ${formatDate(`${next.date}T00:00:00`)}.`}</p>}
-      <Link to="/rencana-belajar" className="mt-3 inline-block text-small font-semibold text-brand hover:underline">Lihat seluruh rencana</Link>
+      <Link to="/rencana-belajar" className="mt-2 inline-block py-1 text-small font-semibold text-brand hover:underline">Lihat seluruh rencana</Link>
     </Panel>
   )
 }
@@ -97,7 +97,7 @@ function Recent() {
   if (!data?.data.length) return null
   return (
     <Panel>
-      <div className="flex items-center justify-between gap-3"><h2 className="text-heading font-bold">Terakhir dikerjakan</h2><Link to="/riwayat" className="text-small font-semibold text-brand hover:underline">Riwayat</Link></div>
+      <div className="flex items-center justify-between gap-3"><h2 className="text-heading font-bold">Terakhir dikerjakan</h2><Link to="/riwayat" className="py-0.5 text-small font-semibold text-brand hover:underline">Riwayat</Link></div>
       <ul className="mt-2 divide-y divide-line">
         {data.data.slice(0, 4).map((row) => (
           <li key={row.id}>

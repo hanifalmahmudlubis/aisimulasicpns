@@ -7,6 +7,7 @@ use App\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -21,13 +22,16 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        $user->update($request->validate([
+        $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:100'],
             'email' => ['sometimes', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users')->ignore($user)],
+            // Email dipakai untuk mengatur ulang sandi, jadi mengubahnya harus membuktikan pemilik akun.
+            'current_password' => [Rule::requiredIf(fn () => $request->filled('email') && $request->input('email') !== $user->email), 'current_password'],
             'default_passing_grade_id' => ['sometimes', 'nullable', 'integer', 'exists:passing_grades,id'],
             'extended_time' => ['sometimes', 'boolean'],
             'show_on_leaderboard' => ['sometimes', 'boolean'],
-        ]));
+        ]);
+        $user->update(Arr::except($data, 'current_password'));
 
         return new UserResource($user);
     }

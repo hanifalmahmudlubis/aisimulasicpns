@@ -5,11 +5,13 @@ import { Notice } from '@/components/ui/display'
 import { Checkbox, Field, Input, PasswordInput } from '@/components/ui/field'
 import { api } from '@/lib/api'
 import { formValues, useSubmit } from '@/lib/form'
+import { useTitle } from '@/lib/hooks'
 import { ME } from '@/lib/query'
 import type { User } from '@/lib/types'
 
 export function LoginPage() {
   const client = useQueryClient()
+  useTitle('Masuk')
   const { search, state } = useLocation()
   // Penjaga rute mengarahkan ke tujuan semula begitu data pengguna terisi.
   const login = useSubmit((values: Record<string, string>) => api.post<User>('/auth/login', { ...values, remember: values.remember === 'on' }), { onSuccess: (user) => client.setQueryData(ME, user) })

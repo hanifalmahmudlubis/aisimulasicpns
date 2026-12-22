@@ -34,6 +34,28 @@ class Question extends Model
         $query->where('questions.status', QuestionStatus::Published)->whereNull('questions.owner_id');
     }
 
+    /** Soal yang boleh dikerjakan peserta ini: bank bersama dan soal AI miliknya yang tidak ditolak. */
+    public function scopeAvailableTo(Builder $query, User $user): void
+    {
+        $query->where(fn (Builder $any) => $any->where(fn (Builder $bank) => $bank->inBank())
+            ->orWhere(fn (Builder $own) => $own->where('questions.owner_id', $user->id)->where('questions.status', '<>', QuestionStatus::Rejected)));
+    }
+
+    /** Soal pola tahun tertentu. Soal tanpa tahun cocok untuk semua tahun. */
+    public function scopeOfPattern(Builder $query, ?int $year): void
+    {
+        $query->when($year, fn (Builder $q) => $q->where(fn (Builder $any) => $any->where('questions.pattern_year', $year)->orWhereNull('questions.pattern_year')));
+    }
+
+    /** Berubah bila apa pun yang dinilai peninjau berubah, termasuk kunci dan bobot. */
+    public function version(): string
+    {
+        return md5(json_encode([
+            $this->only(['subcategory_id', 'difficulty', 'pattern_year', 'content', 'image_path', 'explanation', 'source', 'license']),
+            $this->options->map->only(['content', 'image_path', 'weight']),
+        ]));
+    }
+
     /** Sidik isi untuk menolak duplikat persis. Urutan opsi, huruf besar, dan spasi tidak berpengaruh. */
     public static function hashOf(string $content, ?string $image, array $options): string
     {

@@ -25,7 +25,8 @@ class QuestionWorkflow
         }
     }
 
-    public function review(Question $question, User $reviewer, bool $approve, ?string $note): Question
+    /** @param  string  $version  Question::version() dari isi yang dibaca peninjau */
+    public function review(Question $question, User $reviewer, bool $approve, ?string $note, string $version): Question
     {
         $question = $this->move($question, [QuestionStatus::InReview], [
             'status' => $approve ? QuestionStatus::Published : QuestionStatus::Rejected,
@@ -34,7 +35,7 @@ class QuestionWorkflow
             'review_note' => $note,
             // Soal privat yang disetujui menjadi milik bank bersama.
             ...$approve ? ['published_at' => now(), 'owner_id' => null] : [],
-        ]);
+        ], $version);
 
         $excerpt = '"'.Str::limit($question->content, 80).'"';
         $url = $question->creator?->isStaff() ? "/admin/soal/$question->id" : null;
@@ -51,13 +52,16 @@ class QuestionWorkflow
     }
 
     /** Status diperiksa setelah baris dikunci, agar dua peninjau tidak sama-sama memutuskan. */
-    private function move(Question $question, array $from, array $changes): Question
+    private function move(Question $question, array $from, array $changes, ?string $version = null): Question
     {
-        return DB::transaction(function () use ($question, $from, $changes) {
+        return DB::transaction(function () use ($question, $from, $changes, $version) {
             $question = Question::lockForUpdate()->findOrFail($question->id);
 
             if (! in_array($question->status, $from, true)) {
                 throw new ApiException('invalid_transition', 409, 'Status soal sudah berubah. Muat ulang halaman.');
+            }
+            if ($version !== null && $version !== $question->version()) {
+                throw new ApiException('content_changed', 409, 'Isi soal berubah setelah Anda buka. Periksa isi terbarunya sebelum memutuskan.');
             }
             $question->update($changes);
 

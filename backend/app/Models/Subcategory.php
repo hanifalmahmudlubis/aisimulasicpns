@@ -13,7 +13,7 @@ class Subcategory extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['requires_image' => 'boolean'];
+    protected $casts = ['requires_image' => 'boolean', 'is_current' => 'boolean'];
 
     public function category(): BelongsTo
     {

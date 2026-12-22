@@ -133,19 +133,23 @@ export function LandingPage() {
         <section className="mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-20">
           <h2 className="max-w-2xl text-title font-bold tracking-tight">Susunan SKD 2026</h2>
           <p className="mt-2 max-w-2xl text-ink-soft">Total {TOTAL} soal dalam 100 menit, atau 130 menit bagi peserta disabilitas sensorik netra. Ambang di bawah berlaku untuk jalur umum.</p>
-          <dl className="mt-10 grid gap-10">
+          <ul className="mt-10 grid gap-10">
             {FORMAT.map((row) => (
-              <div key={row.code}>
+              <li key={row.code}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <dt><SubtestTag code={row.code} name={row.name} className="text-body" /></dt>
-                  <dd className="font-semibold tabular-nums">{row.count} soal, ambang {row.min} dari {row.max}</dd>
+                  <h3><SubtestTag code={row.code} name={row.name} className="text-body" /></h3>
+                  <p className="font-semibold tabular-nums">{row.count} soal, ambang {row.min} dari {row.max}</p>
                 </div>
                 <PassingCells row={row} />
-                <dd className="flex flex-wrap justify-between gap-x-6 gap-y-1 text-small"><span className="font-medium">{row.need}</span><span className="text-ink-soft">{row.topics}</span></dd>
-              </div>
+                <p className="flex flex-wrap justify-between gap-x-6 gap-y-1 text-small"><span className="font-medium">{row.need}</span><span className="text-ink-soft">{row.topics}</span></p>
+              </li>
             ))}
-          </dl>
+          </ul>
           <p className="mt-4 text-small text-ink-soft">Sumber: Keputusan Menteri PANRB Nomor 674 Tahun 2026.</p>
+          <div className="mt-12 border-t border-line pt-8">
+            <h3 className="text-heading font-bold">Ada juga pola 2021, 2023, dan 2024</h3>
+            <p className="mt-1 max-w-3xl text-ink-soft">Tiga simulasi tambahan dengan soal berbeda, disusun menurut kisi-kisi resmi tiap tahun. Semuanya soal baru, bukan soal asli ujian. Tahun 2022 dan 2025 tidak membuka seleksi CPNS umum.</p>
+          </div>
         </section>
 
         <section className="border-y border-line bg-canvas">

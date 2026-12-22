@@ -10,8 +10,8 @@ use App\Models\AiGeneration;
 use App\Models\AiMessage;
 use App\Models\ExamAnswer;
 use App\Models\ExamSession;
-use App\Models\Setting;
 use App\Services\Ai\AiClient;
+use App\Services\Ai\AiQuota;
 use App\Services\Ai\QuestionTutor;
 use App\Services\Ai\ResultInsight;
 use App\Services\Exam\ExamGate;
@@ -40,7 +40,7 @@ class AiController extends Controller
         return response()->json(['data' => $this->message($tutor->ask($this->answer($request, $session, $position), $request->user(), $data['message']))], 201);
     }
 
-    public function similar(Request $request, ExamSession $session, int $position, AiClient $ai): JsonResponse
+    public function similar(Request $request, ExamSession $session, int $position, AiClient $ai, AiQuota $quota): JsonResponse
     {
         $data = $request->validate(['count' => ['required', 'integer', 'between:1,5']]);
         $question = $this->answer($request, $session, $position)->question->load('subcategory');
@@ -49,12 +49,8 @@ class AiController extends Controller
         if ($question->subcategory->requires_image) {
             throw new ApiException('unsupported', 422, 'Soal bergambar belum bisa dibuat AI.');
         }
-        if (! $ai->isEnabled()) {
-            throw new ApiException('ai_unavailable', 503, 'Layanan AI sedang tidak tersedia. Coba lagi nanti.');
-        }
-        if (AiGeneration::where('user_id', $user->id)->where('audience', AiGeneration::PRACTICE)->where('created_at', '>=', today())->count() >= Setting::get('ai_daily_generations')) {
-            throw new ApiException('ai_quota', 429, 'Batas pembuatan soal hari ini sudah habis. Kembali lagi besok.');
-        }
+        $ai->assertEnabled();
+        $quota->take($user, 'similar');
 
         $generation = AiGeneration::create([
             'user_id' => $user->id, 'source_question_id' => $question->id, 'subcategory_id' => $question->subcategory_id,

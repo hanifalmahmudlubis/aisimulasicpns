@@ -115,6 +115,7 @@ class ImportQuestions implements ShouldQueue
         return [
             'subcategory_id' => $subcategory->id,
             'difficulty' => self::DIFFICULTIES[$difficulty] ?? $difficulty,
+            'pattern_year' => $text('tahun_pola'),
             'content' => $text('soal'),
             'explanation' => $text('pembahasan'),
             'source' => $text('sumber'),

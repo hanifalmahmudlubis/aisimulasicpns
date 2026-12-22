@@ -13,6 +13,7 @@ export type AdminQuestion = {
   subcategory: Named
   category: { id: number; code: CategoryCode; scoring_method: ScoringMethod }
   difficulty: Difficulty
+  pattern_year: number | null
   content: string
   image_path: string | null
   image_url: string | null
@@ -31,6 +32,8 @@ export type AdminQuestion = {
   published_at: string | null
   created_at: string
   usage_count: number
+  /** Sidik isi yang dibaca peninjau; server menolak keputusan atas isi yang sudah berubah. */
+  version: string
 }
 
 export type Dashboard = {
@@ -45,7 +48,7 @@ export type Dashboard = {
 
 export type ExamType = { id: number; code: string; name: string; is_active: boolean }
 export type AdminCategory = { id: number; exam_type_id: number; code: string; name: string; scoring_method: ScoringMethod; mastery_target: number | string; position: number }
-export type AdminSubcategory = { id: number; category_id: number; code: string; name: string; group_name: string | null; description: string | null; requires_image: boolean; position: number }
+export type AdminSubcategory = { id: number; category_id: number; code: string; name: string; group_name: string | null; description: string | null; requires_image: boolean; is_current: boolean; position: number }
 
 export type AdminPackage = Omit<ExamPackage, 'sections' | 'my_best_score' | 'my_attempts'> & {
   exam_type_id: number

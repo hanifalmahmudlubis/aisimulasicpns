@@ -12,7 +12,7 @@ class PackageResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            ...$this->only(['id', 'exam_type_id', 'name', 'slug', 'description', 'duration_minutes', 'extended_duration_minutes', 'shuffle_questions', 'shuffle_options', 'is_published']),
+            ...$this->only(['id', 'exam_type_id', 'name', 'slug', 'pattern_year', 'description', 'duration_minutes', 'extended_duration_minutes', 'shuffle_questions', 'shuffle_options', 'is_published']),
             'question_count' => $this->sections->sum(fn ($section) => $section->questionCount()),
             'max_score' => $this->sections->sum(fn ($section) => $section->maxScore()),
             'sections' => $this->sections->map(fn ($section) => [

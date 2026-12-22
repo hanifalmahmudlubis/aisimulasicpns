@@ -16,12 +16,15 @@ class ResultInsight
         Markdown sederhana tanpa judul, tabel, atau HTML.
         TXT;
 
-    public function __construct(private AiClient $ai, private Mastery $mastery) {}
+    public function __construct(private AiClient $ai, private AiQuota $quota, private Mastery $mastery) {}
 
     public function for(ExamResult $result): ExamResult
     {
         if ($result->insight === null) {
-            $result->update(['insight' => $this->ai->reply(self::SYSTEM, [['role' => 'user', 'content' => $this->facts($result)]])->text, 'insight_at' => now()]);
+            $this->ai->assertEnabled();
+            $facts = [['role' => 'user', 'content' => $this->facts($result)]];
+            $reply = $this->quota->wait($result->user, 'insight', fn () => $this->ai->reply(self::SYSTEM, $facts));
+            $result->update(['insight' => $reply->text, 'insight_at' => now()]);
         }
 
         return $result;
@@ -33,7 +36,8 @@ class ResultInsight
         $names = array_column($config['sections'], 'name', 'category_id');
         $lines = [
             "Mode: {$result->mode->value}. Nilai total $result->total_score dari $result->max_score.",
-            'Jalur: '.($config['passing_grade']['name'] ?? 'latihan tanpa ambang batas').(isset($config['passing_grade']['min_total']) ? ", total minimal {$config['passing_grade']['min_total']}" : '').'.',
+            // Nama jalur tidak dikirim: "Penyandang disabilitas" atau "Papua" adalah data pribadi sensitif.
+            isset($config['passing_grade']['min_total']) ? "Total minimal {$config['passing_grade']['min_total']}." : 'Tanpa total minimal.',
             'Memenuhi ambang batas: '.match ($result->passed) {
                 true => 'ya', false => 'belum', null => 'tidak berlaku'
             }.'.',

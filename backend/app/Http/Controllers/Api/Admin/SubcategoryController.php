@@ -27,7 +27,7 @@ class SubcategoryController extends Controller
 
     public function store(Request $request): JsonResource
     {
-        return $this->save($request, new Subcategory(['requires_image' => false, 'position' => 1]));
+        return $this->save($request, new Subcategory(['requires_image' => false, 'is_current' => true, 'position' => 1]));
     }
 
     public function update(Request $request, Subcategory $subcategory): JsonResource
@@ -50,7 +50,7 @@ class SubcategoryController extends Controller
 
     private function save(Request $request, Subcategory $subcategory): JsonResource
     {
-        $fields = ['category_id', 'code', 'name', 'group_name', 'description', 'requires_image', 'position'];
+        $fields = ['category_id', 'code', 'name', 'group_name', 'description', 'requires_image', 'is_current', 'position'];
         $input = [...$subcategory->only($fields), ...$request->only($fields)];
 
         $subcategory->fill(Validator::make($input, [
@@ -61,6 +61,7 @@ class SubcategoryController extends Controller
             'group_name' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'requires_image' => ['required', 'boolean'],
+            'is_current' => ['required', 'boolean'],
             'position' => ['required', 'integer', 'between:1,1000'],
         ])->validate());
 

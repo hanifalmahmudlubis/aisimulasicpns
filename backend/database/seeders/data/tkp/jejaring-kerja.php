@@ -56,7 +56,7 @@ return [
         'Menjelaskan bahwa identitas warga bersifat rahasia sehingga tidak dapat diberikan ke luar instansi.',
         'Meneruskan permintaan itu kepada atasan dan meminta lembaga tersebut menunggu keputusannya.',
         'Meminta lembaga itu menandatangani surat pernyataan, memberikan data lengkapnya, lalu mencatat penyerahannya.',
-        'Mengirimkan data lengkap saat itu juga karena kerja sama mereka selama ini sangat membantu.',
+        'Mengirimkan data lengkap saat itu juga sebagai balasan atas bantuan mereka selama ini.',
     ], 'Soal menguji kemampuan menjaga mitra tanpa mengorbankan kewajiban. Data yang disamarkan memenuhi tujuan pemantauan dan melindungi warga. Menolak karena rahasia itu benar, tetapi tidak membantu mitra mencapai tujuannya. Meneruskan kepada atasan aman, hanya saja tidak disertai usulan jalan keluar. Surat pernyataan tidak mengubah fakta bahwa identitas warga dibuka tanpa dasar, dan mengirimkannya tanpa syarat lebih berbahaya lagi.'],
     ['easy', 'Rekan dari bidang lain meminta bantuan Anda menyiapkan bahan pameran pelayanan. Pekerjaan utama Anda sedang cukup padat, tetapi hubungan kedua bidang selama ini kurang akrab. Ia mengatakan timnya kekurangan orang. Sikap Anda adalah...', [
         'Menyepakati bagian yang sanggup Anda bantu dengan izin atasan agar tugas utama tidak terbengkalai.',
@@ -112,6 +112,6 @@ return [
         'Mengusulkan kepada atasan agar komunitas itu segera diikat dengan perjanjian kerja sama resmi.',
         'Meminjamkan koleksi buku sesuai permintaan komunitas bila mereka datang mengajukannya.',
         'Mengikuti akun media sosial komunitas itu untuk memantau kegiatannya sebagai bahan pertimbangan kelak.',
-        'Membiarkan komunitas itu berjalan sendiri karena perpustakaan sudah punya jadwal literasi tersendiri.',
+        'Membiarkan komunitas itu berjalan sendiri dan tetap memakai jadwal literasi milik perpustakaan.',
     ], 'Soal menguji inisiatif menjalin jejaring. Berkunjung dan memahami kebutuhan lebih dahulu membuat usul kerja sama sesuai bagi kedua pihak. Langsung mengusulkan perjanjian resmi menunjukkan kemauan, tetapi terlalu dini karena kebutuhan belum diketahui. Meminjamkan buku saat diminta bersifat pasif. Memantau media sosial tidak menghasilkan hubungan apa pun, dan membiarkan komunitas berjalan sendiri menyia-nyiakan kegiatan yang sejalan.'],
 ];

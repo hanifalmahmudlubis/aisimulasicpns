@@ -43,6 +43,7 @@ export type ExamPackage = {
   id: number
   name: string
   slug: string
+  pattern_year: number | null
   description: string | null
   duration_minutes: number
   extended_duration_minutes: number | null
@@ -61,7 +62,11 @@ export type Subcategory = {
   group_name: string | null
   description: string | null
   requires_image: boolean
+  /** false: hanya ada di kisi-kisi tahun sebelumnya. */
+  is_current: boolean
   question_count: number
+  /** Tidak memuat soal tanpa tahun, yang cocok untuk semua tahun. */
+  questions_by_year: Record<string, number>
 }
 
 export type Category = {

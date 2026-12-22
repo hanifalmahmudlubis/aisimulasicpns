@@ -66,12 +66,12 @@ export function SubcategoriesPage() {
         path="/admin/subcategories"
         noun="submateri"
         title="Daftar submateri"
-        head={['Subtes', 'Kode', 'Nama', 'Kelompok', 'Wajib gambar', 'Urutan']}
-        cells={(item) => [categories.find((category) => category.id === item.category_id)?.code, item.code, item.name, item.group_name, yesNo(item.requires_image), item.position]}
+        head={['Subtes', 'Kode', 'Nama', 'Kelompok', 'Wajib gambar', 'Masih diujikan', 'Urutan']}
+        cells={(item) => [categories.find((category) => category.id === item.category_id)?.code, item.code, item.name, item.group_name, yesNo(item.requires_image), yesNo(item.is_current), item.position]}
         label={(item) => item.name}
         toDraft={(item) => ({
           category_id: String(item?.category_id ?? ''), code: item?.code ?? '', name: item?.name ?? '', group_name: item?.group_name ?? '',
-          description: item?.description ?? '', requires_image: item?.requires_image ?? false, position: String(item?.position ?? 1),
+          description: item?.description ?? '', requires_image: item?.requires_image ?? false, is_current: item?.is_current ?? true, position: String(item?.position ?? 1),
         })}
         toBody={(draft) => ({ ...draft, category_id: num(draft.category_id), position: num(draft.position), group_name: text(draft.group_name), description: text(draft.description) })}
         fields={() => [
@@ -81,6 +81,7 @@ export function SubcategoriesPage() {
           { name: 'group_name', label: 'Kelompok', optional: true },
           { name: 'description', label: 'Deskripsi', type: 'textarea', optional: true },
           { name: 'requires_image', label: 'Soal wajib bergambar', type: 'checkbox' },
+          { name: 'is_current', label: 'Masih diujikan (dihitung di kesiapan dan rencana belajar)', type: 'checkbox' },
           { name: 'position', label: 'Urutan', type: 'number' },
         ]}
       />

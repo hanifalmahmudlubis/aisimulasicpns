@@ -45,7 +45,7 @@ return [
         'Menyarankannya mengajak keluarga pada kunjungan berikutnya untuk membacakan petunjuk di kantor.',
     ], 'Aspek yang diuji adalah layanan setara bagi penyandang disabilitas. Bantuan yang mengikuti kebutuhannya menghormati kemandirian, dan usul antrean bersuara mengurangi hambatan bagi warga lain. Membacakan petunjuk dan memantau nomor sudah membantu, tetapi hambatan di kantor tetap ada. Mengisikan semuanya tanpa bertanya mengabaikan kemampuannya. Menyerahkannya kepada petugas keamanan melepas tugas layanan, dan menyuruhnya membawa keluarga memindahkan kewajiban instansi kepada warga.'],
     ['medium', 'Setelah mengurus surat keterangan, seorang warga menyelipkan uang di map sambil berkata itu sekadar ucapan terima kasih. Ia tampak tulus dan akan merasa tersinggung bila ditolak. Ruang layanan saat itu masih ramai. Sikap Anda adalah...', [
-        'Mengembalikan uang itu dengan sopan dan menjelaskan bahwa seluruh layanan tidak dipungut biaya.',
+        'Mengembalikan uang itu dengan sopan karena seluruh layanan memang tidak dipungut biaya.',
         'Mengembalikan uang itu tanpa menjelaskan alasannya agar tidak menarik perhatian warga lain.',
         'Menerimanya agar warga tidak tersinggung, mencatat jumlahnya, lalu melaporkannya kepada unit gratifikasi.',
         'Meminta warga memasukkan uang itu ke kotak amal kantor supaya bermanfaat bagi orang lain.',
@@ -105,7 +105,7 @@ return [
         'Mengusulkan kepada atasan agar vaksinasi dipindahkan ke hari yang bukan hari pasar.',
         'Mengumumkan jadwal itu lebih gencar lewat perangkat desa agar peternak dapat mengatur waktunya.',
         'Melayani peternak yang terlambat datang selama stok vaksin dan waktu Anda masih tersedia.',
-        'Mempertahankan jadwal karena sudah lama disepakati dan peternak yang butuh tentu menyempatkan diri.',
+        'Mempertahankan jadwal yang sudah disepakati dan meminta peternak yang butuh menyempatkan diri.',
     ], 'Aspek yang diuji adalah orientasi pada kebutuhan pengguna layanan. Bertanya kepada peternak dan mengajukan usul berdata menghasilkan jadwal yang benar-benar cocok. Memindahkan hari itu baik, tetapi belum memastikan hari barunya sesuai bagi peternak. Pengumuman gencar tidak menghilangkan bentrokan dengan hari pasar. Melayani yang terlambat menolong segelintir orang, dan mempertahankan jadwal mengabaikan bukti bahwa layanan tidak sampai kepada sasaran.'],
     ['medium', 'Saat jam istirahat, Anda satu-satunya petugas yang masih berada di ruang layanan. Seorang warga datang tergesa meminta legalisasi dokumen untuk dikirim sore ini. Legalisasi membutuhkan tanda tangan pejabat yang sedang rapat. Sikap Anda adalah...', [
         'Mendaftarkan dokumennya dan meminta tanda tangan pejabat itu di sela rapat.',

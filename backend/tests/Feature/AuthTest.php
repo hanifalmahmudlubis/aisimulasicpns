@@ -3,8 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\QueuedResetPassword;
+use App\Providers\AppServiceProvider;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -71,7 +75,7 @@ class AuthTest extends TestCase
         $unknown = $this->postJson('/api/v1/auth/forgot-password', ['email' => 'tidakada@contoh.test'])->assertOk()->json();
         $this->assertSame($known, $unknown);
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        Notification::assertSentTo($user, QueuedResetPassword::class, function ($notification) use ($user) {
             $this->postJson('/api/v1/auth/reset-password', [
                 'token' => $notification->token, 'email' => $user->email, 'password' => 'Barubaru1', 'password_confirmation' => 'Barubaru1',
             ])->assertOk();
@@ -81,9 +85,55 @@ class AuthTest extends TestCase
         $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'Barubaru1'])->assertOk();
     }
 
+    public function test_email_atur_ulang_masuk_antrean_terenkripsi(): void
+    {
+        config(['queue.default' => 'database']);
+        $user = $this->userAs();
+
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])->assertOk();
+
+        $payload = DB::table('jobs')->sole()->payload;
+        $this->assertStringContainsString('QueuedResetPassword', $payload);
+        $this->assertStringNotContainsString($user->email, $payload);
+        $this->assertStringNotContainsString('token', $payload);
+    }
+
+    public function test_ganti_email_perlu_sandi(): void
+    {
+        $user = $this->userAs(attributes: ['password' => 'Rahasia123']);
+        $this->actingAs($user);
+
+        $this->patchJson('/api/v1/me', ['email' => 'baru@contoh.test'])->assertJsonValidationErrors('current_password');
+        $this->patchJson('/api/v1/me', ['email' => 'baru@contoh.test', 'current_password' => 'keliru'])->assertJsonValidationErrors('current_password');
+        $this->assertSame($user->email, $user->fresh()->email);
+
+        $this->patchJson('/api/v1/me', ['name' => 'Tetap', 'email' => $user->email])->assertOk();
+        $this->patchJson('/api/v1/me', ['email' => 'baru@contoh.test', 'current_password' => 'Rahasia123'])->assertOk()->assertJsonPath('data.email', 'baru@contoh.test');
+    }
+
     public function test_tanpa_masuk_ditolak(): void
     {
         $this->getJson('/api/v1/me')->assertUnauthorized()->assertJsonPath('code', 'unauthenticated');
         $this->assertSame(0, User::count());
+    }
+
+    public function test_galat_http_berbahasa_indonesia_tanpa_nama_kelas(): void
+    {
+        $this->actingAs($this->userAs());
+
+        $this->getJson('/api/v1/exam-packages/tidak-ada')->assertNotFound()->assertExactJson(['message' => 'Data tidak ditemukan.']);
+        $this->getJson('/api/v1/admin/questions')->assertForbidden()->assertExactJson(['message' => 'Anda tidak berhak melakukan ini.']);
+    }
+
+    public function test_ip_dari_proxy_hanya_dipercaya_bila_diatur(): void
+    {
+        Route::get('/uji-ip', fn (Request $request) => $request->ip());
+        $forwarded = ['X-Forwarded-For' => '203.0.113.7'];
+
+        $this->get('/uji-ip', $forwarded)->assertSeeText('127.0.0.1');
+
+        config(['app.trusted_proxies' => '127.0.0.1']);
+        (new AppServiceProvider($this->app))->boot();
+        $this->get('/uji-ip', $forwarded)->assertSeeText('203.0.113.7');
     }
 }

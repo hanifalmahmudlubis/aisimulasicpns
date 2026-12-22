@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\DB;
  */
 class CatalogSeeder extends Seeder
 {
-    private const CATEGORIES = [
+    /** Tiap submateri: kode, nama, kelompok, cakupan, jumlah soal. */
+    public const CATEGORIES = [
         'TWK' => ['name' => 'Tes Wawasan Kebangsaan', 'method' => 'binary', 'target' => 0.65, 'subcategories' => [
             ['nasionalisme', 'Nasionalisme', null, 'Cinta tanah air, kesadaran berbangsa, penghargaan terhadap keberagaman, dan komitmen menjaga persatuan.', 6],
             ['integritas', 'Integritas', null, 'Keselarasan pikiran, perkataan, dan tindakan berdasarkan kejujuran, tanggung jawab, dan keteguhan moral.', 6],
@@ -65,6 +66,7 @@ class CatalogSeeder extends Seeder
                 'exam_type_id' => $skd->id,
                 'name' => 'Simulasi SKD CPNS 2026',
                 'slug' => 'simulasi-skd-2026',
+                'pattern_year' => 2026,
                 'description' => 'Format lengkap 110 soal dalam 100 menit sesuai KepmenPANRB 674/2026. Soal dipilih acak dari bank soal setiap kali dimulai.',
                 'duration_minutes' => 100,
                 'extended_duration_minutes' => 130,

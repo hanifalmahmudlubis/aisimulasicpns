@@ -1,10 +1,10 @@
 import { CircleCheck, CircleDashed, TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge, EmptyState, Notice, PageHeader, Panel, QueryView } from '@/components/ui/display'
 import { Checkbox, Field, Input, Select, Textarea } from '@/components/ui/field'
 import { api } from '@/lib/api'
-import { formatNumber } from '@/lib/format'
+import { formatNumber, stockFor } from '@/lib/format'
 import { useSubmit } from '@/lib/form'
 import { useTitle } from '@/lib/hooks'
 import { ConfirmButton, DataTable, rethrow, useAll, useFilters, useList, useRefresh, useTaxonomy } from './shared'
@@ -25,6 +25,9 @@ export function PackagesPage() {
   const edit = (id: number | string) => set({ page: values.page, ubah: id })
   const close = () => set({ page: values.page, ubah: '' })
   const add = <Button size="sm" onClick={() => edit('baru')}>Buat paket</Button>
+
+  // Berpindah daftar/formulir menghapus tombol yang ditekan; jangan biarkan fokus jatuh ke body.
+  useEffect(() => { if (document.activeElement === document.body) document.getElementById('konten')?.focus() }, [values.ubah])
 
   if (values.ubah) {
     return (
@@ -76,6 +79,7 @@ function Editor({ initial, onClose }: { initial?: AdminPackage; onClose: () => v
   const [form, setForm] = useState(() => ({
     exam_type_id: String(initial?.exam_type_id ?? ''),
     name: initial?.name ?? '',
+    pattern_year: String(initial?.pattern_year ?? ''),
     description: initial?.description ?? '',
     duration_minutes: String(initial?.duration_minutes ?? 100),
     extended_duration_minutes: String(initial?.extended_duration_minutes ?? ''),
@@ -92,7 +96,10 @@ function Editor({ initial, onClose }: { initial?: AdminPackage; onClose: () => v
 
   const patch = (change: Partial<typeof form>) => setForm({ ...form, ...change })
   const setSection = (index: number, change: Partial<Section>) => setSections(sections.map((section, i) => (i === index ? { ...section, ...change } : section)))
-  const stockOf = (id: string) => taxonomy?.flatMap((category) => category.subcategories).find((item) => String(item.id) === id)?.question_count
+  const stockOf = (id: string) => {
+    const row = taxonomy?.flatMap((category) => category.subcategories).find((item) => String(item.id) === id)
+    return row && stockFor(row, form.pattern_year)
+  }
   const weighted = (section: Section) => categories.find((item) => String(item.id) === section.category_id)?.scoring_method === 'weighted'
   const countOf = (section: Section) => section.rules.reduce((sum, rule) => sum + Number(rule.question_count), 0)
   const scoreOf = (section: Section) => countOf(section) * (weighted(section) ? 5 : Number(section.correct_score))
@@ -102,6 +109,7 @@ function Editor({ initial, onClose }: { initial?: AdminPackage; onClose: () => v
       ...form,
       exam_type_id: Number(typeId),
       description: form.description || null,
+      pattern_year: num(form.pattern_year),
       duration_minutes: num(form.duration_minutes),
       extended_duration_minutes: num(form.extended_duration_minutes),
       sections: sections.map((section) => ({
@@ -126,6 +134,7 @@ function Editor({ initial, onClose }: { initial?: AdminPackage; onClose: () => v
           </Select>
         </Field>
         <Field label="Deskripsi" optional error={errors.description} className="sm:col-span-2"><Textarea value={form.description} onChange={(event) => patch({ description: event.target.value })} /></Field>
+        <Field label="Tahun pola" optional hint="Hanya memakai soal tahun ini dan soal tanpa tahun. Kosong berarti semua soal." error={errors.pattern_year} className="sm:col-span-2"><Input type="number" min={2000} max={2100} value={form.pattern_year} onChange={(event) => patch({ pattern_year: event.target.value })} /></Field>
         <Field label="Durasi (menit)" error={errors.duration_minutes}><Input type="number" min={1} required value={form.duration_minutes} onChange={(event) => patch({ duration_minutes: event.target.value })} /></Field>
         <Field label="Durasi akomodasi (menit)" optional error={errors.extended_duration_minutes}><Input type="number" min={1} value={form.extended_duration_minutes} onChange={(event) => patch({ extended_duration_minutes: event.target.value })} /></Field>
         <Checkbox label="Acak urutan soal" checked={form.shuffle_questions} onChange={(event) => patch({ shuffle_questions: event.target.checked })} />
