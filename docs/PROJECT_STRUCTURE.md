@@ -24,10 +24,12 @@
 │   ├── config/cpns.php          Nilai bawaan pengaturan
 │   ├── database/
 │   │   ├── migrations/
-│   │   └── seeders/data/        Bank soal: satu berkas per submateri
+│   │   └── seeders/data/        Bank soal 2026: satu berkas per submateri
+│   │       └── <tahun>/         Bank soal menurut kisi-kisi tahun sebelumnya
+│   ├── docker/                  Pengaturan PHP dan skrip mulai kontainer
 │   ├── routes/api.php
 │   └── tests/{Feature,Unit}/
-├── frontend/                    SPA React
+├── frontend/                    SPA React; docker/nginx.conf menyajikan SPA dan meneruskan API
 │   └── src/
 │       ├── app/                 Router, penyedia, kerangka halaman
 │       ├── components/ui/       shadcn/ui

@@ -52,10 +52,10 @@ Semua tabel punya `created_at` dan `updated_at` kecuali disebut lain. Tanda **?*
 |---|---|---|
 | `exam_types` | code, name, is_active | code unik |
 | `categories` | exam_type_id, code, name, scoring_method (`binary`/`weighted`), mastery_target, position | unik (exam_type_id, code) |
-| `subcategories` | category_id, code, name, group_name?, description?, requires_image, position | unik (category_id, code) |
+| `subcategories` | category_id, code, name, group_name?, description?, requires_image, is_current, position | unik (category_id, code) |
 | `passing_grades` | exam_type_id, name, description?, min_total?, is_default | |
 | `passing_grade_items` | passing_grade_id, category_id, min_score | unik pasangan |
-| `exam_packages` | exam_type_id, name, slug (unik), description?, duration_minutes, extended_duration_minutes?, shuffle_questions, shuffle_options, is_published, deleted_at? | durasi > 0 |
+| `exam_packages` | exam_type_id, pattern_year?, name, slug (unik), description?, duration_minutes, extended_duration_minutes?, shuffle_questions, shuffle_options, is_published, deleted_at? | durasi > 0 |
 | `exam_package_sections` | exam_package_id, category_id, correct_score, wrong_score, blank_score, position | unik (paket, kategori) |
 | `exam_package_rules` | exam_package_section_id, subcategory_id, question_count | unik pasangan, count > 0 |
 
@@ -64,10 +64,12 @@ Jumlah soal subtes adalah jumlah `exam_package_rules`, tidak disimpan ulang.
 ### Bank soal
 | Tabel | Kolom |
 |---|---|
-| `questions` | subcategory_id, difficulty (`easy`/`medium`/`hard`), content, image_path?, explanation, status (`draft`/`in_review`/`published`/`rejected`/`archived`), origin (`manual`/`import`/`ai`), source, license, content_hash, owner_id?, ai_generation_id?, replaces_id?, created_by?, reviewed_by?, reviewed_at?, review_note?, published_at?, deleted_at? |
+| `questions` | subcategory_id, pattern_year?, difficulty (`easy`/`medium`/`hard`), content, image_path?, explanation, status (`draft`/`in_review`/`published`/`rejected`/`archived`), origin (`manual`/`import`/`ai`), source, license, content_hash, owner_id?, ai_generation_id?, replaces_id?, created_by?, reviewed_by?, reviewed_at?, review_note?, published_at?, deleted_at? |
 | `question_options` | question_id, position, content?, image_path?, weight. Unik (question_id, position) |
 | `question_imports` | user_id, filename, path, status, total_rows, imported_rows, errors (jsonb) |
 
+- `pattern_year` = tahun kisi-kisi yang diikuti soal. Paket bertahun hanya mengambil soal tahun itu dan soal tanpa tahun; paket tanpa tahun mengambil dari seluruh bank.
+- `subcategories.is_current = false` = hanya ada di kisi-kisi lama (Analogi Kata, Ketidaksamaan Gambar). Tetap bisa dilatih, tetapi tidak dihitung di penguasaan, kesiapan, dan rencana belajar.
 - `owner_id` terisi = soal privat hasil "soal serupa". Hanya terlihat oleh pemiliknya sampai disetujui.
 - **`question_explanations` tidak dibuat.** Pembahasan selalu tepat satu per soal dan tidak punya siklus hidup sendiri; tabel terpisah hanya menambah join. Dipisah bila nanti ada pembahasan video atau multibahasa.
 
@@ -131,3 +133,4 @@ Jumlah soal subtes adalah jumlah `exam_package_rules`, tidak disimpan ulang.
 3. `ai_generations` → `questions` → `question_options` → `question_imports`
 4. `exam_sessions` → `exam_answers` → `exam_results`
 5. `ai_messages`, `study_plans`, `settings`, `audit_logs`, `notifications`
+6. `pattern_year` dan `is_current` (data lama ditandai 2026)

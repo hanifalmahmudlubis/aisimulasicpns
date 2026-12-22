@@ -1,0 +1,103 @@
+<?php
+
+// [kesulitan, soal, [5 opsi urut bobot 5,4,3,2,1], pembahasan]. Seeder yang mengacak urutan.
+return [
+    ['easy', 'Di grup keluarga, seorang kerabat meneruskan pesan berantai yang menyebut suatu kelompok warga hendak menyerang daerah Anda dan mengajak bersiap membalas. Beberapa anggota keluarga mulai terpancing emosi. Sikap Anda adalah...', [
+        'Memeriksa kabar itu lewat sumber resmi, lalu menyampaikan hasilnya di grup dengan santun.',
+        'Mengingatkan di grup bahwa pesan itu belum jelas kebenarannya sehingga sebaiknya tidak diteruskan.',
+        'Menghubungi kerabat itu secara pribadi dan memintanya lebih berhati-hati membagikan pesan.',
+        'Tidak menanggapi pesan itu agar suasana grup keluarga tidak menjadi tegang.',
+        'Meneruskan pesan itu kepada tetangga dan mengajak mereka berjaga mulai malam ini.',
+    ], 'Aspek yang diuji adalah bertindak bijak menghadapi hasutan. Memeriksa lalu mengabarkan hasilnya mematahkan isi pesan sekaligus menenangkan keluarga. Mengingatkan tanpa memeriksa belum menjawab benar atau tidaknya kabar itu. Berbicara pribadi dengan kerabat berguna, tetapi anggota lain yang sudah terpancing tidak mendapat penjelasan. Mendiamkan membiarkan hasutan beredar, dan meneruskannya kepada tetangga justru memperluas ajakan membalas.'],
+    ['medium', 'Teman satu kos rutin mengajak Anda ke diskusi tertutup. Peserta diminta merahasiakan isinya, dan pemateri menyebut orang di luar kelompok sebagai musuh yang boleh dipaksa. Teman itu belakangan tampak berubah. Apa yang Anda lakukan?', [
+        'Menolak ikut, mengajaknya berdialog secara kritis, dan melapor bila kelompok itu mulai mengancam orang.',
+        'Menolak ajakan itu dengan tegas dan menjelaskan bahwa Anda tidak menyetujui pemaksaan terhadap siapa pun.',
+        'Menolak dengan alasan sibuk sambil tetap berteman dengannya seperti biasa.',
+        'Menghindari teman itu, mencari tempat kos lain, dan memutus hubungan dengannya.',
+        'Sesekali hadir untuk memantau, mencatat isi yang menyimpang, lalu menjelaskannya kepada teman itu.',
+    ], 'Soal menguji penolakan terhadap paham yang membenarkan pemaksaan. Menolak, tetap mengajak teman berpikir kritis, dan melapor bila muncul ancaman menangani diri sendiri, teman, dan keselamatan orang lain. Penolakan tegas melindungi diri, tetapi teman tetap sendirian dalam pengaruh itu. Alasan sibuk menutupi sikap Anda yang sebenarnya, dan memutus hubungan membuatnya makin terasing. Hadir untuk memantau menempatkan Anda dalam kelompok berbahaya tanpa kewenangan.'],
+    ['medium', 'Seorang rekan menolak satu tim dengan pegawai yang berbeda keyakinan dan mengajak rekan lain melakukan hal serupa. Penolakan itu muncul sejak tim dibentuk dan kini menghambat proyek. Anda ketua tim. Apa yang Anda lakukan?', [
+        'Berbicara empat mata untuk memahami alasannya dan menegaskan bahwa kerja sama tim tidak boleh diskriminatif.',
+        'Menegaskan dalam rapat bahwa tim tidak membedakan keyakinan, membahas hambatannya, lalu melanjutkan proyek.',
+        'Melaporkannya kepada atasan sebagai pegawai intoleran agar segera dijatuhi sanksi disiplin.',
+        'Membiarkannya bekerja sendiri dan membagi bagian yang tidak ia kerjakan kepada anggota lain.',
+        'Meminta pegawai yang ditolak itu pindah ke tim lain agar proyek tidak semakin terhambat.',
+    ], 'Aspek yang diuji adalah menerima perbedaan dan menangani intoleransi secara proporsional. Dialog empat mata disertai batas yang jelas memberi peluang memperbaiki sikap dan menjaga proyek. Penegasan di rapat benar, tetapi tidak menggali alasan dan bisa membuatnya defensif. Meminta sanksi sebelum berbicara dengannya terlalu dini bagi seorang ketua tim. Membiarkannya bekerja sendiri menoleransi penolakan itu, dan memindahkan pegawai yang ditolak justru menghukum korban.'],
+    ['easy', 'Anda melihat video kekerasan antarwarga beredar luas dengan keterangan yang menyalahkan satu golongan. Beberapa kenalan meminta Anda ikut membagikannya. Waktu dan tempat kejadian dalam video belum jelas. Apa yang Anda lakukan?', [
+        'Menolak membagikannya, menjelaskan alasannya kepada kenalan, dan melaporkan unggahan itu.',
+        'Tidak membagikannya kepada siapa pun dan melaporkan unggahan itu lewat fitur media sosial.',
+        'Menjawab kenalan bahwa Anda tidak ingin ikut campur dan meminta mereka tidak mengirimkannya lagi.',
+        'Menyimpan video itu, menunjukkannya langsung kepada beberapa teman, lalu meminta pendapat mereka.',
+        'Membagikannya disertai tulisan agar semua pihak tetap tenang dan tidak mudah terprovokasi.',
+    ], 'Soal menguji literasi dan penolakan terhadap kekerasan. Menolak, menjelaskan alasannya, dan melapor memutus penyebaran dari dua arah. Melapor tanpa menjelaskan membiarkan kenalan terus membagikan. Menghindar dengan alasan tidak ingin ikut campur hanya menjaga diri sendiri. Menunjukkan video kepada teman tetap memperluas tuduhan meskipun tidak diunggah, dan membagikannya dengan pesan tenang menyebarkannya ke lebih banyak orang.'],
+    ['medium', 'Di kantor, seorang rekan terus mendesak pegawai lain mengikuti pilihan politiknya dan menyindir yang berbeda pendapat. Suasana kerja menjadi tidak nyaman. Saat itu masa kampanye sedang berlangsung. Sikap Anda adalah...', [
+        'Mengingatkannya dengan santun bahwa pilihan politik adalah hak pribadi dan pegawai wajib menjaga netralitas.',
+        'Mengalihkan setiap pembicaraan politik ke urusan pekerjaan agar suasana kantor tetap tenang.',
+        'Menghindari ruangan itu, bekerja di tempat lain, dan menunggu masa kampanye berakhir.',
+        'Mengajak pegawai yang terganggu menjauhi rekan itu sampai ia menyadari kesalahannya.',
+        'Menyampaikan pilihan politik Anda sendiri dan mengajak rekan lain membandingkannya.',
+    ], 'Aspek yang diuji adalah menolak pemaksaan kehendak atas keyakinan politik. Teguran santun yang menegaskan hak pribadi dan netralitas menghentikan sumber tekanan. Mengalihkan topik meredakan sesaat, tetapi desakan akan berulang. Menghindar hanya menyelamatkan diri sendiri, sedangkan mengajak rekan menjauhinya memecah kantor. Menyampaikan pilihan politik sendiri di tempat kerja melanggar netralitas dan memperpanjang perdebatan.'],
+    ['hard', 'Warga di lingkungan Anda berencana membubarkan paksa sebuah kegiatan keagamaan di rumah tetangga karena dianggap tidak berizin dan asing. Ketua RT sedang tidak di tempat. Anda diajak ikut. Apa yang Anda lakukan?', [
+        'Meminta warga menahan diri dan segera menghubungi pihak berwenang agar ada penengah.',
+        'Menolak ikut dan menyarankan warga menunggu ketua RT kembali sebelum mengambil tindakan apa pun.',
+        'Menemui tuan rumah untuk memberi tahu situasinya, lalu pulang agar tidak terlibat perselisihan.',
+        'Menolak ajakan itu, tetap berada di rumah, dan memantau perkembangannya lewat grup warga.',
+        'Ikut dalam rombongan warga agar dapat mengawasi dan mencegah terjadinya perusakan barang.',
+    ], 'Soal menguji sikap menolak pemaksaan sambil menjaga ketertiban. Menahan warga dan segera melibatkan pihak berwenang mencegah pembubaran serta melindungi semua pihak. Menyarankan menunggu ketua RT menahan sementara, tetapi belum memastikan kejadian tercegah. Memberi tahu tuan rumah membantunya bersiap, sedangkan warga yang berkumpul tidak ditenangkan. Berdiam di rumah membiarkan pemaksaan terjadi, dan ikut rombongan menambah tekanan kepada tuan rumah.'],
+    ['medium', 'Adik Anda mulai sering mengutip akun yang membenarkan kekerasan terhadap orang berpandangan berbeda dan enggan berkumpul dengan keluarga. Sebelumnya ia dikenal ramah dan selalu terbuka kepada Anda. Sikap Anda adalah...', [
+        'Mengajaknya berbicara tanpa menghakimi dan menelaah isi akun itu bersama-sama.',
+        'Mengumpulkan data, menjelaskan bahwa isi akun itu keliru, lalu memintanya berhenti mengikuti.',
+        'Meminta orang tua membatasi ponselnya, mengatur jam internet, dan mengawasi pergaulannya.',
+        'Membuka ponselnya diam-diam dan menghapus akun itu beserta riwayat pencariannya.',
+        'Menunggu sampai ia bosan sendiri seperti kebanyakan anak muda yang tertarik pada hal baru.',
+    ], 'Aspek yang diuji adalah pendekatan bijak terhadap keluarga yang mulai terpapar. Percakapan tanpa menghakimi dan telaah bersama melatihnya berpikir kritis serta memulihkan kedekatan. Bantahan berdata berguna, tetapi nada menyuruh dapat membuatnya menutup diri. Pembatasan ponsel mengurangi paparan tanpa mengubah cara berpikirnya. Menghapus akun diam-diam merusak kepercayaan, dan menunggu ia bosan membiarkan paham kekerasan makin mengakar.'],
+    ['easy', 'Anda diajak menyumbang untuk penggalangan dana daring yang menampilkan korban konflik dan narasi membalas pelaku. Penyelenggaranya tidak jelas. Ajakan itu datang dari seorang teman lama Anda. Apa yang Anda lakukan?', [
+        'Tidak menyumbang, lalu mengajak teman itu menyalurkan bantuan lewat lembaga resmi yang jelas.',
+        'Tidak menyumbang karena penyelenggaranya tidak jelas dan narasinya mengajak melakukan pembalasan.',
+        'Menanyakan kepada teman itu siapa penyelenggaranya dan menunggu jawabannya sebelum memutuskan.',
+        'Membagikan tautan itu di grup agar anggota lain yang lebih tahu dapat menilainya.',
+        'Menyumbang dalam jumlah kecil sebagai wujud kepedulian kepada para korban konflik.',
+    ], 'Soal menguji kewaspadaan terhadap pendanaan yang menumpang empati. Tidak menyumbang sambil mengarahkan teman ke lembaga resmi menjaga niat baik tetap aman bagi keduanya. Tidak menyumbang saja melindungi diri, tetapi teman tetap berisiko. Menunda dan bertanya belum mengambil sikap, padahal narasi pembalasannya sudah jelas. Membagikan tautan memperluas ajakan itu, dan menyumbang sedikit pun dapat mendanai kekerasan.'],
+    ['medium', 'Saat diskusi daring tentang dasar negara, seseorang berpendapat berbeda secara sopan dengan Anda. Teman-teman mengajak menyerangnya beramai-ramai. Diskusi itu berlangsung di forum warga yang anggotanya cukup banyak. Sikap Anda adalah...', [
+        'Menanggapi argumennya dengan data dan meminta teman-teman berhenti menyerang orangnya.',
+        'Menolak ikut menyerang dan menyampaikan bantahan Anda sendiri dengan bahasa yang sopan.',
+        'Menyimak saja tanpa ikut menyerang maupun menanggapi argumen yang ia sampaikan.',
+        'Meminta diskusi dihentikan, menutup topiknya, lalu mengajak anggota beralih ke pembahasan lain.',
+        'Melaporkan orang itu kepada pengelola forum dan meminta pendapatnya dihapus.',
+    ], 'Aspek yang diuji adalah menerima perbedaan dan menolak perundungan. Membalas gagasan dengan data sekaligus menghentikan serangan teman menjaga ruang diskusi tetap sehat. Membantah sendiri dengan sopan itu baik, tetapi serangan teman tetap berlangsung. Menyimak saja tidak menambah masalah, tetapi juga tidak membela siapa pun. Menutup topik menghindari perbedaan yang wajar, dan melaporkan orang yang berpendapat sopan membungkamnya.'],
+    ['hard', 'Seorang rekan menunjukkan pesan dari kenalan yang mengaku akan merusak fasilitas umum sebagai bentuk protes. Rekan itu mengira hanya gertakan dan meminta Anda merahasiakannya. Pesan itu menyebut aksi akan dilakukan pekan depan. Apa yang Anda lakukan?', [
+        'Segera mengajak rekan melapor kepada aparat hari itu juga dengan membawa pesan tersebut sebagai bukti.',
+        'Melaporkan ancaman itu sendiri lewat telepon aparat tanpa menyebut pengirim dan tanpa menyertakan pesannya.',
+        'Meminta rekan menasihati kenalannya, mengingatkan akibat hukumnya, lalu memantau perkembangannya.',
+        'Menghormati permintaan rekan sambil mengikuti berita untuk mengetahui apakah ancaman itu terjadi.',
+        'Menyarankan rekan menghapus pesan itu dan memblokir kenalannya agar tidak terseret masalah.',
+    ], 'Soal menguji tanggung jawab mencegah kekerasan. Melapor hari itu juga bersama rekan dan membawa buktinya membuat aparat dapat segera bertindak. Laporan tanpa pengirim dan bukti tetap memberi peringatan, tetapi sulit ditindaklanjuti sebelum pekan depan. Menasihati kenalan mempertaruhkan keselamatan umum pada perubahan niatnya. Merahasiakan sambil memantau membiarkan ancaman berjalan, dan menghapus pesan menghilangkan bukti.'],
+    ['medium', 'Muncul selebaran tanpa nama di ruang tunggu kantor yang mengajak menolak pegawai dari golongan tertentu. Beberapa pengunjung sudah membacanya dan seorang pegawai dari golongan itu tampak gelisah. Sikap Anda adalah...', [
+        'Mengamankan selebaran sebagai bukti, melapor kepada atasan, dan menenangkan pegawai yang disasar.',
+        'Melaporkan temuan itu kepada petugas keamanan kantor agar pemasangnya dapat segera ditelusuri.',
+        'Mencabut semua selebaran dan membuangnya agar tidak dibaca pengunjung maupun pegawai lain.',
+        'Menanyakan kepada rekan-rekan siapa kira-kira pembuatnya sebelum memutuskan tindakan.',
+        'Mengabaikannya dan melanjutkan pekerjaan sampai ada orang lain yang mencabut selebaran itu.',
+    ], 'Aspek yang diuji adalah penolakan terhadap ajakan diskriminatif. Mengamankan bukti, melapor, dan menenangkan pegawai yang disasar menangani sumber sekaligus dampaknya. Melapor kepada petugas keamanan membuka penelusuran, tetapi pegawai yang gelisah terabaikan. Membuang selebaran menghentikan bacaan sekaligus menghilangkan bukti. Menebak pembuat di antara rekan memicu prasangka, dan mengabaikannya membiarkan ajakan itu terus dibaca.'],
+    ['easy', 'Di media sosial Anda menemukan berita peledakan dengan klaim pelaku berasal dari kelompok tertentu. Belum ada keterangan resmi dari aparat. Sejumlah kenalan Anda sudah ramai ikut berkomentar. Apa yang Anda lakukan?', [
+        'Menunggu keterangan resmi dan mengingatkan kenalan agar tidak menuduh kelompok mana pun.',
+        'Tidak membagikan maupun mengomentari berita itu sampai ada keterangan resmi dari aparat.',
+        'Membandingkan unggahan beberapa warganet, mencari kesamaannya, lalu menilai sendiri klaim tentang pelaku.',
+        'Membagikan berita itu agar kenalan yang berada di dekat lokasi dapat segera berhati-hati.',
+        'Ikut berkomentar tentang kemungkinan pelaku berdasarkan kejadian serupa sebelumnya.',
+    ], 'Soal menguji verifikasi informasi tanpa menyudutkan kelompok. Menunggu sumber resmi sambil mengingatkan kenalan mencegah kepanikan dan prasangka. Menahan diri sudah baik, tetapi tidak meredam dugaan yang ramai di sekitar Anda. Membandingkan unggahan warganet hanya mengumpulkan dugaan, bukan fakta. Membagikan beritanya ikut menyebarkan klaim tentang pelaku, dan berkomentar menebak pelaku dapat memicu kebencian terhadap orang yang tidak bersalah.'],
+    ['hard', 'Forum alumni yang Anda ikuti merancang boikot warung milik warga yang berbeda pandangan, disertai ajakan mendatangi dan menekan pemiliknya. Banyak senior Anda setuju. Anda cukup dikenal di forum itu. Sikap Anda adalah...', [
+        'Menyatakan keberatan atas boikot dan intimidasi itu di forum, lalu mengajak anggota lain memilih dialog.',
+        'Menjelaskan di forum bahwa Anda tidak ikut karena menekan orang atas dasar pandangan itu keliru.',
+        'Menghubungi pemilik warung, memberi tahu rencana itu, dan memintanya berhati-hati menghadapi anggota forum.',
+        'Tidak memberi tanggapan di forum dan memilih tidak hadir ketika aksi dilaksanakan.',
+        'Ikut memboikot warungnya, tetapi tidak ikut mendatanginya karena berbelanja adalah pilihan pribadi.',
+    ], 'Aspek yang diuji adalah keteguhan menolak pemaksaan walau melawan arus. Keberatan terbuka terhadap boikot dan intimidasi, disertai ajakan berdialog, berpeluang mengubah rencana forum. Menyatakan tidak ikut itu berani, tetapi tidak mengajak yang lain berhenti. Memperingatkan pemilik warung membantunya bersiap tanpa mencegah aksi. Diam membiarkan rencana berjalan, dan ikut memboikot tetap menekan orang atas dasar perbedaan pandangan.'],
+    ['medium', 'Anda ditunjuk mengisi pertemuan pemuda desa tentang pencegahan paham kekerasan. Beberapa peserta khawatir materi akan menuding kelompok tertentu. Peserta berasal dari latar belakang dan keyakinan yang beragam. Apa yang Anda lakukan?', [
+        'Mengajak peserta mengenali ciri ajakan kekerasan dan berlatih memeriksa informasi lewat contoh yang netral.',
+        'Menyampaikan bahaya kekerasan secara umum tanpa menyebut kelompok atau keyakinan apa pun.',
+        'Membacakan materi resmi, membagikan salinannya, dan menutup acara tanpa sesi tanya jawab.',
+        'Menyerahkan pertemuan itu kepada orang lain agar Anda tidak menghadapi keberatan peserta.',
+        'Menampilkan kasus dari kelompok yang paling sering diberitakan, menjelaskan cirinya, lalu membuka diskusi.',
+    ], 'Soal menguji edukasi pencegahan yang inklusif. Mengenali ciri ajakan dan berlatih memeriksa informasi membangun kewaspadaan tanpa stigma. Materi umum itu aman, tetapi kurang membekali peserta mengenali ajakan yang nyata. Membacakan materi tanpa tanya jawab membiarkan kekhawatiran peserta tidak terjawab, dan menyerahkan tugas kepada orang lain berarti menghindar. Mencontohkan satu kelompok membenarkan kekhawatiran peserta serta menumbuhkan prasangka.'],
+];

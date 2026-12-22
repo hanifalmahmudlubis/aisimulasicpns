@@ -1,0 +1,14 @@
+.env*
+.git*
+vendor
+tests
+storage/app/private/*
+storage/app/public/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+bootstrap/cache/*.php
+public/storage
+dump.rdb
+Dockerfile

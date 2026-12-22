@@ -1,0 +1,103 @@
+<?php
+
+// [kesulitan, soal, [5 opsi urut bobot 5,4,3,2,1], pembahasan]. Seeder yang mengacak urutan.
+return [
+    ['easy', 'Anda baru ditempatkan di daerah yang adatnya berbeda jauh dengan daerah asal. Pada minggu pertama, warga mengundang pegawai baru ke acara adat setempat di akhir pekan. Anda belum mengenal siapa pun di sana. Sikap Anda adalah...', [
+        'Menghadiri acara itu setelah menanyakan tata krama yang berlaku kepada perangkat desa.',
+        'Hadir dari awal sampai selesai dan menirukan apa yang dilakukan tamu lain agar tidak tampak berbeda.',
+        'Hadir sebentar, menyalami tuan rumah, lalu pulang sebelum rangkaian acara selesai.',
+        'Menitipkan salam dan bingkisan lewat perangkat desa karena Anda masih perlu beristirahat.',
+        'Tidak hadir sampai Anda merasa cukup memahami adat mereka agar tidak salah bersikap.',
+    ], 'Aspek yang diuji adalah keterbukaan membangun hubungan lintas budaya. Menanyakan tata krama lalu hadir menunjukkan hormat dan mempercepat adaptasi. Meniru tamu lain berniat baik, tetapi tanpa pemahaman bisa keliru. Hadir sebentar memenuhi undangan, namun hampir tidak memberi ruang berkenalan. Menitipkan salam masih menghargai tuan rumah dari jauh, sedangkan tidak hadir membuat warga merasa dijauhi dan menghilangkan kesempatan belajar terbaik.'],
+    ['medium', 'Beberapa rekan kerap menirukan logat daerah seorang pegawai baru sambil tertawa. Pegawai itu ikut tersenyum, tetapi belakangan jarang berbicara dalam rapat. Anda sering berada di ruangan yang sama. Sikap Anda adalah...', [
+        'Menegur rekan-rekan dengan santun dan mengajak pegawai baru itu kembali menyampaikan pendapat.',
+        'Mengingatkan rekan-rekan bahwa menirukan logat dapat menyinggung dan meminta mereka menghentikannya.',
+        'Mendekati pegawai baru itu, memberinya semangat, dan menyarankannya tidak terlalu memikirkan candaan.',
+        'Melaporkannya kepada atasan agar rekan-rekan ditegur resmi tanpa berbicara dahulu dengan siapa pun.',
+        'Membiarkannya karena pegawai itu sendiri ikut tersenyum dan tampak tidak keberatan.',
+    ], 'Soal menguji kepekaan terhadap keragaman. Menegur rekan dan mengajak pegawai baru kembali berpendapat menghentikan sumber masalah sekaligus memulihkan dampaknya. Mengingatkan rekan saja menghentikan ejekan, tetapi pegawai baru tetap diam di rapat. Menyemangatinya berarti memintanya menyesuaikan diri dengan ejekan itu. Melapor tanpa berbicara dengan siapa pun terlalu jauh untuk langkah pertama, dan membiarkannya mengabaikan tanda bahwa ia mulai menarik diri.'],
+    ['medium', 'Anda menyusun jadwal rapat mingguan. Satu anggota tim meminta agar rapat tidak bentrok dengan waktu ibadahnya, sementara anggota lain menganggap permintaan itu merepotkan. Selama ini rapat memang jatuh pada waktu tersebut. Apa yang Anda lakukan?', [
+        'Membahas bersama tim waktu rapat yang tidak berbenturan dengan ibadah siapa pun.',
+        'Memindahkan jadwal sesuai permintaannya dan memberi tahu anggota lain tentang perubahan itu.',
+        'Mempertahankan jadwal dan mengizinkannya meninggalkan rapat sebentar setiap kali waktu ibadahnya tiba.',
+        'Mengadakan pemungutan suara, menghitung pilihan terbanyak, lalu menetapkannya sebagai jadwal tetap.',
+        'Meminta anggota itu menyesuaikan waktu ibadahnya dengan jadwal sebagian besar peserta rapat.',
+    ], 'Aspek yang diuji adalah menghargai keragaman sambil menjaga keharmonisan tim. Pembahasan bersama menghasilkan jadwal yang menghormati ibadah siapa pun dan diterima semua anggota. Memindahkan jadwal langsung menghormati satu orang, tetapi yang lain merasa tidak dilibatkan. Mengizinkannya keluar rapat memberi ruang ibadah sambil membuatnya tertinggal pembahasan. Suara terbanyak dapat mengalahkan kebutuhan satu orang, dan menyuruhnya menggeser ibadah mengorbankan haknya demi kepraktisan.'],
+    ['hard', 'Program posyandu di suatu dusun sepi karena sebagian keluarga mengikuti pantangan adat bagi ibu dan bayi untuk keluar rumah pada masa tertentu. Anda petugas kesehatan di sana. Sikap Anda adalah...', [
+        'Berdialog dengan tetua adat dan keluarga untuk merancang kunjungan rumah yang menghormati pantangan itu.',
+        'Mengunjungi rumah setiap keluarga yang tidak datang agar kondisi ibu dan bayi tetap terpantau.',
+        'Menitipkan pesan kesehatan kepada kader dusun agar disampaikan langsung ke rumah keluarga itu.',
+        'Mengadakan penyuluhan di balai dusun, memutar video, dan menjelaskan bahaya melewatkan pemeriksaan.',
+        'Mencatat keluarga itu sebagai tidak hadir dan menunggu masa pantangannya berakhir.',
+    ], 'Soal menguji pendekatan yang menghargai budaya tanpa mengorbankan tujuan layanan. Dialog dengan tetua dan keluarga membuat kunjungan rumah diterima dan dapat berlanjut. Kunjungan tanpa dialog menjangkau bayi, tetapi bisa ditolak karena dianggap melanggar adat. Pesan lewat kader sampai ke rumah tanpa pemeriksaan. Penyuluhan di balai tidak dihadiri keluarga yang justru berpantang keluar rumah, dan menunggu pantangan berakhir membiarkan masa rawan tanpa pemantauan.'],
+    ['easy', 'Anda menjadi panitia acara makan bersama di kantor. Pegawai berasal dari latar belakang beragam dan ada yang memiliki pantangan makanan. Anggaran cukup untuk memesan lebih dari satu jenis menu. Sikap Anda adalah...', [
+        'Menanyakan pantangan setiap pegawai sebelum memilih menu dan memberi label pada hidangannya.',
+        'Menyediakan satu menu alternatif bagi pegawai yang Anda ketahui memiliki pantangan makanan.',
+        'Mempersilakan pegawai yang memiliki pantangan membawa bekal sendiri agar lebih tenang.',
+        'Memilih menu yang disukai sebagian besar pegawai, menambah buah, dan memesannya tanpa menanyakan pantangan.',
+        'Menetapkan satu menu untuk semua dan meminta pegawai yang berpantangan memakluminya.',
+    ], 'Aspek yang diuji adalah inklusivitas dalam kegiatan bersama. Menanyakan pantangan dan memberi label membuat setiap pegawai dapat makan dengan aman. Satu menu alternatif membantu, tetapi hanya menjangkau pantangan yang kebetulan Anda ketahui. Membawa bekal menghormati pantangan sambil membuat sebagian pegawai tidak sungguh ikut serta. Mengikuti selera mayoritas tanpa bertanya mengabaikan informasi yang sudah ada, dan meminta mereka memaklumi terang-terangan mengesampingkan kebutuhannya.'],
+    ['medium', 'Dalam rapat, sebagian anggota tim sering beralih ke bahasa daerah yang tidak dipahami dua rekan lain. Akibatnya kedua rekan itu tertinggal pembahasan. Anda menguasai bahasa daerah tersebut. Apa yang Anda lakukan?', [
+        'Mengusulkan dengan santun agar pembahasan rapat memakai bahasa Indonesia.',
+        'Merangkumkan pembicaraan berbahasa daerah kepada kedua rekan itu setiap kali rapat selesai.',
+        'Menyarankan kedua rekan mempelajari bahasa daerah itu supaya lebih cepat menyatu dengan tim.',
+        'Meminta pimpinan melarang bahasa daerah di kantor, memasang pengumuman, dan menegur yang memakainya.',
+        'Membiarkan rapat berjalan seperti biasa karena kebiasaan itu membuat diskusi lebih cair.',
+    ], 'Soal menguji keseimbangan antara identitas budaya dan keterlibatan semua anggota. Usul santun memakai bahasa Indonesia dalam pembahasan rapat menyelesaikan sumber masalah tanpa menyentuh obrolan santai. Merangkum membantu dua rekan, tetapi ketertinggalan terulang di rapat berikutnya. Menyarankan mereka belajar bahasa daerah membebankan penyesuaian kepada pihak yang tertinggal. Melarang di seluruh kantor merendahkan bahasa daerah, dan membiarkannya mengorbankan hak sebagian anggota memahami keputusan.'],
+    ['hard', 'Di kawasan permukiman baru, warga asli dan pendatang berselisih soal pemakaian balai warga. Masing-masing merasa paling berhak. Anda pegawai kelurahan yang diminta hadir. Ketegangan sudah berlangsung sebulan. Sikap Anda adalah...', [
+        'Mendengar kedua pihak secara setara, lalu memandu mereka menyusun jadwal bersama sesuai aturan balai.',
+        'Menyusun sendiri jadwal bergiliran dengan porsi yang adil dan menyampaikannya kepada kedua pihak.',
+        'Meminta kedua pihak menulis keluhan resmi untuk diproses kelurahan sesuai urutan dan prosedur.',
+        'Meminta tokoh warga asli memimpin musyawarah karena mereka lebih lama mengenal lingkungan itu.',
+        'Meminta pendatang mengalah dahulu sampai mereka terbiasa dengan aturan setempat.',
+    ], 'Aspek yang diuji adalah membangun komunitas yang terintegrasi. Mendengar secara setara dan memandu penyusunan jadwal bersama membuat keputusan diterima dan warga saling mendekat. Jadwal bergiliran buatan sendiri itu adil, tetapi ditetapkan tanpa dialog. Keluhan tertulis netral namun memperpanjang ketegangan yang sudah sebulan. Musyawarah yang dipimpin salah satu pihak tidak netral, dan meminta pendatang mengalah menyimpan bibit konflik baru.'],
+    ['medium', 'Seorang rekan baru terbiasa berbicara sangat terus terang sehingga beberapa pegawai yang terbiasa bertutur halus merasa tersinggung. Anda dekat dengan kedua pihak. Suasana tim mulai terasa kaku. Sikap Anda adalah...', [
+        'Mempertemukan kedua pihak untuk menyepakati cara memberi masukan yang nyaman bagi semua.',
+        'Menyarankan rekan baru melunakkan cara bicaranya sesuai kebiasaan yang berlaku di kantor.',
+        'Meyakinkan pegawai yang tersinggung bahwa rekan baru itu tidak bermaksud buruk.',
+        'Tidak melibatkan diri karena perbedaan watak biasanya selesai setelah saling mengenal.',
+        'Mengurangi tugas bersama di antara mereka, memisahkan meja kerja, dan membatasi pertemuan tim.',
+    ], 'Soal menguji kemampuan menjembatani perbedaan gaya komunikasi. Mempertemukan kedua pihak membuat penyesuaian berlangsung dua arah. Meminta rekan baru melunakkan ucapan dapat mengurangi gesekan, tetapi bebannya di satu pihak. Menenangkan pegawai yang tersinggung meredakan sesaat tanpa mengubah cara berkomunikasi. Tidak terlibat membiarkan suasana makin kaku padahal Anda dekat dengan keduanya, dan memisahkan mereka justru memecah tim.'],
+    ['easy', 'Tetangga di lingkungan tempat tinggal dinas mengadakan kerja bakti pada hari libur. Anda punya rencana pribadi dan belum akrab dengan warga. Kegiatan itu rutin diadakan warga setiap tiga bulan. Apa yang Anda lakukan?', [
+        'Mengikuti kerja bakti sambil berkenalan dengan warga dan menggeser rencana pribadi ke hari lain.',
+        'Ikut pada jam awal, lalu berpamitan dengan sopan untuk melanjutkan rencana pribadi.',
+        'Menyumbang konsumsi bagi peserta sebagai pengganti kehadiran Anda pada hari itu.',
+        'Menitipkan iuran kepada ketua lingkungan dan menyampaikan bahwa Anda sudah punya rencana.',
+        'Tetap menjalankan rencana pribadi karena kerja bakti bersifat sukarela dan pesertanya sudah banyak.',
+    ], 'Aspek yang diuji adalah kemauan membaur dan berkontribusi dalam komunitas. Hadir penuh memberi ruang berkenalan, dan kegiatan ini hanya ada tiga bulan sekali. Hadir sebagian tetap bernilai, tetapi keterlibatannya terbatas. Konsumsi membantu peserta tanpa membuat Anda dikenal warga. Menitipkan iuran lebih jauh lagi dari kebersamaan, dan mendahulukan rencana pribadi dengan alasan sukarela membuat Anda terus menjadi orang asing bagi lingkungan.'],
+    ['medium', 'Saat membagi tugas, seorang rekan menyarankan pegawai asal daerah tertentu ditempatkan di loket pengaduan karena orang daerah itu dikenal keras. Anda ikut dalam rapat pembagian tugas. Atasan meminta pendapat semua peserta. Sikap Anda adalah...', [
+        'Mengusulkan agar penempatan didasarkan pada kemampuan dan minat pegawai, bukan asal daerahnya.',
+        'Menyatakan tidak setuju dengan anggapan itu karena setiap orang memiliki watak yang berbeda.',
+        'Menanyakan langsung kepada pegawai itu dalam rapat apakah ia bersedia ditempatkan di loket pengaduan.',
+        'Diam selama pembahasan, mencatat hasilnya, lalu menerima apa pun keputusan akhirnya.',
+        'Menyetujuinya karena warga yang marah memang perlu dihadapi petugas yang berwatak keras.',
+    ], 'Soal menguji penolakan terhadap stereotip. Mengganti dasar penempatan dengan kemampuan dan minat meluruskan anggapan sekaligus memberi solusi kerja. Menolak anggapan tanpa menawarkan dasar lain belum membantu keputusan rapat. Menanyai pegawai itu di depan umum menghargai kesediaannya, tetapi stereotipnya tetap dipakai. Diam padahal dimintai pendapat membiarkan anggapan itu berlaku, dan menyetujuinya ikut mengukuhkan stereotip sebagai alasan resmi.'],
+    ['hard', 'Desa binaan Anda akan menggelar upacara adat selama tiga hari, bertepatan dengan jadwal pendataan yang sudah ditetapkan kantor. Warga sulit ditemui pada hari itu. Perangkat desa terbuka untuk berdiskusi. Sikap Anda adalah...', [
+        'Menyepakati waktu pengganti dengan perangkat desa dan mengajukan perubahan jadwal itu kepada atasan.',
+        'Menunda pendataan sampai upacara selesai, lalu menambah jam kerja agar tenggat kantor tetap terpenuhi.',
+        'Tetap mendata pada hari upacara dengan mendatangi warga di sela kegiatan adat.',
+        'Meminta perangkat desa mengisi data warga berdasarkan catatan lama yang mereka simpan.',
+        'Menjalankan jadwal apa adanya dan mencatat warga yang tidak ditemui sebagai menolak didata.',
+    ], 'Aspek yang diuji adalah menyelaraskan tugas dengan budaya setempat. Menyepakati waktu pengganti dan mengajukannya kepada atasan menghormati adat sekaligus menjaga hasil secara resmi. Menunda sendiri menghormati warga, tetapi mengubah jadwal kantor tanpa persetujuan. Mendata di sela upacara mengganggu warga dan hasilnya sulit lengkap. Catatan lama membuat data tidak mutakhir, dan menyebut warga menolak padahal mereka sedang beradat adalah keterangan yang tidak benar.'],
+    ['medium', 'Pegawai senior di unit Anda lebih menyukai penyampaian lisan, sedangkan pegawai muda mengandalkan pesan singkat. Informasi sering tidak sampai dan kedua kelompok saling mengeluh. Anda berada di antara kedua kelompok itu. Apa yang Anda lakukan?', [
+        'Mengajak kedua kelompok menyepakati saluran yang dipakai untuk setiap jenis informasi.',
+        'Menjadi penyambung dengan menyampaikan setiap pesan singkat penting secara lisan kepada para senior.',
+        'Meminta atasan menetapkan satu saluran wajib bagi seluruh pegawai di unit itu.',
+        'Meminta pegawai senior meninggalkan cara lama, memasang aplikasi pesan, dan mengikuti kebiasaan pegawai muda.',
+        'Membiarkan tiap kelompok memakai caranya sendiri dan memaklumi informasi yang tidak sampai.',
+    ], 'Soal menguji kemampuan menyatukan kelompok yang berbeda kebiasaan. Kesepakatan saluran menurut jenis informasi mengakomodasi keduanya dan menutup celah. Menjadi penyambung memperlancar informasi untuk sementara, tetapi bergantung pada Anda. Satu saluran wajib menyeragamkan tanpa mendengar kedua kelompok. Meminta para senior saja yang berubah memihak satu kelompok, dan membiarkan keduanya mempertahankan informasi yang terputus serta saling mengeluh.'],
+    ['easy', 'Anda melihat seorang pegawai yang berbeda suku selalu makan siang sendirian sejak bergabung, sementara rekan lain makan berkelompok. Ia tidak pernah mengeluh dan jarang diajak bicara di luar urusan pekerjaan. Sikap Anda adalah...', [
+        'Mengajaknya makan bersama, mengobrol tentang minatnya, dan mengenalkannya kepada rekan lain.',
+        'Sesekali menemaninya makan siang agar ia merasa memiliki teman di kantor.',
+        'Mempersilakannya bergabung bila kebetulan berpapasan dengan Anda di ruang makan.',
+        'Menyampaikan kepada atasan agar ia lebih sering dilibatkan dalam kegiatan kantor.',
+        'Menghormati kesendiriannya dan menganggap ia memang lebih nyaman tidak diganggu.',
+    ], 'Aspek yang diuji adalah membangun hubungan sosial yang hangat. Mengajaknya makan bersama dan mengenalkannya membuka jalan bagi penerimaan oleh seluruh kelompok. Menemaninya sesekali menunjukkan kepedulian, tetapi hubungannya berhenti pada Anda. Mempersilakan bila kebetulan bertemu bergantung pada kebetulan. Melapor kepada atasan menyerahkan keramahan sehari-hari kepada orang lain, dan menganggapnya nyaman sendiri tanpa bertanya membiarkan keterasingan berlanjut.'],
+    ['hard', 'Kantor Anda memakai hiasan dan lagu dari satu budaya saja setiap perayaan instansi karena dianggap tradisi. Beberapa pegawai pendatang merasa hanya menjadi penonton. Anda ketua panitia tahun ini. Apa yang Anda lakukan?', [
+        'Mengajak pegawai dari beragam latar menyusun acara bersama, mempertahankan tradisi setempat, dan memberi ruang budaya lain.',
+        'Menambahkan satu sesi kesenian daerah asal pegawai pendatang dalam susunan acara yang sudah ada.',
+        'Mengganti seluruh konsep perayaan dengan tema netral tanpa unsur budaya daerah mana pun.',
+        'Meminta pegawai pendatang membantu urusan perlengkapan supaya mereka tetap merasa dilibatkan.',
+        'Mempertahankan susunan acara seperti tahun-tahun sebelumnya demi menjaga tradisi instansi.',
+    ], 'Soal menguji integrasi keragaman tanpa menghapus budaya setempat. Menyusun acara bersama sambil mempertahankan tradisi membuat semua merasa memiliki. Sesi tambahan memberi ruang, tetapi pendatang tetap tidak ikut merancang. Tema netral memperlakukan semua sama dengan menghilangkan tradisi setempat. Tugas perlengkapan hanya melibatkan tenaga mereka, bukan budayanya, dan mempertahankan susunan lama mengabaikan perasaan sebagian pegawai.'],
+];

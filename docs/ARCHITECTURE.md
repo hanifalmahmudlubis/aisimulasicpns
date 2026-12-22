@@ -14,7 +14,7 @@ flowchart LR
   W[Queue worker] --> R
   W --> P
   C[Scheduler<br/>tiap menit] --> F[Tutup ujian<br/>yang habis waktu] --> P
-  A -->|diskusi, analisis, rencana| L[Claude API]
+  A -->|diskusi, analisis, rencana| L[Groq API]
   W -->|buat soal| L
 ```
 
@@ -95,7 +95,7 @@ sequenceDiagram
 4. **Kunci baris sesi (`FOR UPDATE`)** di simpan dan kumpul. Jawaban yang datang tepat saat pengumpulan masuk hitungan atau ditolak, tidak pernah setengah-setengah.
 5. **Kelonggaran 3 detik** setelah `ends_at` untuk latensi jaringan. Setelah itu jawaban ditolak.
 6. **Satu simulasi aktif per peserta** dijaga indeks unik parsial di database, bukan hanya pemeriksaan di kode.
-7. **Pemilihan soal mengutamakan yang belum pernah dikerjakan** peserta, lalu acak.
+7. **Pemilihan soal mengutamakan yang belum pernah dikerjakan** peserta, lalu acak. Paket dengan tahun pola hanya mengambil soal tahun itu dan soal tanpa tahun.
 
 ### Kunci jawaban tidak pernah bocor
 
@@ -121,7 +121,7 @@ Memenuhi ambang bila setiap subtes ≥ minimalnya **dan** total ≥ `min_total`,
 | Komponen | Bobot | Rumus |
 |---|---:|---|
 | Akurasi | 30% | Rata-rata tiap subtes `min(1, nilai / (ambang × 1,15))` pada 3 simulasi terakhir |
-| Penguasaan | 30% | Submateri yang mencapai target ÷ seluruh submateri |
+| Penguasaan | 30% | Submateri yang mencapai target ÷ seluruh submateri yang masih diujikan |
 | Tren | 15% | 50 + kemiringan nilai 5 simulasi terakhir (naik 5% dari maksimum per simulasi = 100) |
 | Konsistensi | 15% | 100 − koefisien variasi × 400 |
 | Kecepatan | 10% | Soal terjawab sebelum waktu habis |
@@ -167,8 +167,11 @@ Gerbang yang sama dipakai untuk halaman pembahasan, karena kunci lama bisa dipak
 | CSRF | Cookie `SameSite=Lax` + token Sanctum |
 | SQL injection | Eloquent dan binding |
 | Unggahan berbahaya | Hanya PNG/JPG/WebP ≤ 2 MB, nama acak, **SVG ditolak**; Excel ≤ 5 MB dan dibaca sebagai data |
-| Tebak kata sandi | 5 percobaan per menit per email+IP |
-| Penyalahgunaan biaya AI | Batas harian per peserta, throttle per menit |
+| Tebak kata sandi | 5 percobaan per menit per email+IP, 60 permintaan akun per menit per IP |
+| Pengambilalihan lewat ganti email | Kata sandi saat ini wajib diisi |
+| Peninjau menyetujui isi yang belum ia lihat | `version` isi soal dicek saat keputusan |
+| Penyalahgunaan biaya AI | Batas harian per peserta yang juga menghitung permintaan gagal, satu permintaan pada satu waktu, throttle per menit |
+| Melihat pembahasan dari akun kedua saat ujian | **Tidak dicegah.** Gerbang bekerja per akun, dan ini latihan mandiri tanpa pengawas |
 | Tindakan admin tak terlacak | `audit_logs` otomatis dari event model |
 
 ## 8. Strategi pengujian

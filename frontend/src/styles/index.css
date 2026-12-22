@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+
+/* Nilai dan alasannya ada di docs/DESIGN_SYSTEM.md. */
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-reading: 'Atkinson Hyperlegible Next Variable', 'Plus Jakarta Sans Variable', sans-serif;
+
+  --color-ink: #16213e;
+  --color-ink-soft: #55607a;
+  --color-brand: #2148c7;
+  --color-brand-hover: #1b3ca8;
+  --color-brand-deep: #152c7d;
+  --color-brand-wash: #eaf0ff;
+  --color-canvas: #f4f6fb;
+  --color-surface: #ffffff;
+  --color-line: #d9dfec;
+  --color-line-strong: #8a94ab;
+
+  --color-twk: #d6402b;
+  --color-tiu: #2148c7;
+  --color-tkp: #0e8a6b;
+
+  --color-good: #137a4b;
+  --color-good-wash: #e4f4ec;
+  --color-bad: #b3261e;
+  --color-bad-wash: #fceae8;
+  --color-doubt: #f2b01e;
+  --color-doubt-wash: #fff4d9;
+
+  --text-display: 1.875rem;
+  --text-display--line-height: 2.25rem;
+  --text-title: 1.625rem;
+  --text-title--line-height: 2rem;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.625rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.625rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+
+  --radius-cell: 4px;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --radius-dialog: 16px;
+  --shadow-float: 0 12px 32px -8px rgb(22 33 62 / 0.28);
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-canvas);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  [role='button'],
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: #fff;
+  }
+}
+
+/* Panel sorotan: komponen di dalamnya tetap memakai token yang sama, nilainya saja yang dibalik. */
+@utility panel-brand {
+  --color-ink: #fff;
+  --color-ink-soft: rgb(255 255 255 / 0.82);
+  --color-line: rgb(255 255 255 / 0.22);
+  --color-brand: #fff;
+}
+
+@utility display {
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+
+  @media (width >= 48rem) {
+    font-size: 2.75rem;
+    line-height: 3rem;
+  }
+}
+
+/* Ragu-ragu: sudut terlipat, supaya terbaca tanpa mengandalkan warna. */
+@utility cell-flagged {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+}
+
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@utility animate-cell-in {
+  animation: cell-in 240ms ease-out backwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility animate-fade-in {
+  animation: fade-in 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

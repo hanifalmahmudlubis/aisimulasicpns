@@ -7,11 +7,11 @@ Status: ⬜ belum, 🔄 berjalan, ✅ selesai dan terverifikasi.
 
 | Tahap | Hasil yang bisa dicoba | Status |
 |---|---|---|
-| 1. Fondasi | Daftar, masuk, lihat katalog. Skema database lengkap | ⬜ |
-| 2. Mesin ujian dan bank soal | Mengerjakan simulasi 110 soal sampai keluar nilai | ⬜ |
-| 3. Hasil, analitik, dan AI | Pembahasan, kelemahan, kesiapan, rencana belajar, diskusi AI | ⬜ |
-| 4. Panel admin | Mengelola seluruh isi platform tanpa menyentuh database | ⬜ |
-| 5. Mutu dan rilis | Tes, audit keamanan dan tampilan, Docker, dokumen sesuai kode | ⬜ |
+| 1. Fondasi | Daftar, masuk, lihat katalog. Skema database lengkap | ✅ |
+| 2. Mesin ujian dan bank soal | Mengerjakan simulasi 110 soal sampai keluar nilai | ✅ |
+| 3. Hasil, analitik, dan AI | Pembahasan, kelemahan, kesiapan, rencana belajar, diskusi AI | ✅ termasuk panggilan sungguhan ke Groq |
+| 4. Panel admin | Mengelola seluruh isi platform tanpa menyentuh database | ✅ |
+| 5. Mutu dan rilis | Tes, audit keamanan dan tampilan, Docker, dokumen sesuai kode | ✅ |
 
 ## Batasan umum
 
@@ -47,7 +47,7 @@ flowchart LR
 |---|---|
 | Fitur | FR-01, FR-02, FR-03, katalog publik |
 | Berkas | `backend/database/migrations/*`, `backend/app/{Enums,Models,Policies}`, `AuthController`, `ProfileController`, `CatalogController`, `database/seeders/{Role,Catalog}Seeder`; `frontend/src/{lib,components/ui,app}`, halaman auth |
-| Dependensi baru | `laravel/sanctum`, `spatie/laravel-permission`, `anthropic-ai/sdk`, `openspout/openspout`, `dedoc/scramble` (dev) |
+| Dependensi baru | `laravel/sanctum`, `spatie/laravel-permission`, `openspout/openspout`, `dedoc/scramble` (dev) |
 | Database | Seluruh migrasi |
 | Tes | Daftar, masuk, salah sandi 5×, akun ditangguhkan, `role` diabaikan dari `PATCH /me`, reset sandi |
 
@@ -73,6 +73,8 @@ Bank soal minimum untuk dua simulasi:
 | TWK | 5 submateri × 6 | 60 |
 | TIU | silogisme 4, induktif 4, analitis 4, berhitung 4, deret 4, perbandingan 3, cerita 4, serial 3, analogi 2, matriks 3 | 70 |
 | TKP | layanan 8, jejaring 8, sosbud 7, TIK 7, profesional 8, anti radikal 7 | 90 |
+
+Ditambah satu simulasi penuh (110 soal) untuk masing-masing pola 2021, 2023, dan 2024.
 
 ## Tahap 3: Hasil, analitik, dan AI
 

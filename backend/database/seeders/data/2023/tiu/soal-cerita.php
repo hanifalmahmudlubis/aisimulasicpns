@@ -1,0 +1,9 @@
+<?php
+
+// [kesulitan, soal, [5 opsi], pembahasan]. Opsi pertama = kunci. Seeder yang mengacak urutan.
+return [
+    ['easy', 'Perbandingan banyak operator loket dan operator layanan daring di suatu dinas adalah 3 : 5. Jumlah keduanya 64 orang. Selisih banyak operator kedua kelompok tersebut adalah ...', ['16 orang', '24 orang', '40 orang', '8 orang', '32 orang'], 'Jumlah bagian 3 + 5 = 8, sehingga satu bagian bernilai 64 ÷ 8 = 8 orang. Selisihnya (5 − 3) × 8 = 16 orang. Angka 24 dan 40 adalah banyak anggota masing-masing kelompok, bukan selisihnya.'],
+    ['medium', 'Bu Ratih menabung Rp8.000.000 dengan bunga tunggal 6% per tahun. Tanpa memperhitungkan pajak dan biaya, jumlah tabungannya setelah 9 bulan adalah ...', ['Rp8.360.000', 'Rp8.480.000', 'Rp8.540.000', 'Rp12.320.000', 'Rp8.045.000'], 'Bunga setahun adalah 6% × Rp8.000.000 = Rp480.000. Untuk 9 bulan, bunganya 9/12 × Rp480.000 = Rp360.000, sehingga tabungan menjadi Rp8.360.000. Rp8.480.000 adalah saldo setelah satu tahun penuh, bukan 9 bulan.'],
+    ['medium', 'Mesin A mencetak 1.200 lembar formulir per jam dan mesin B 1.800 lembar per jam. Mesin A mulai pukul 08.00, sedangkan mesin B menyusul pukul 09.00. Target 9.000 lembar tercapai pada pukul ...', ['11.36', '11.00', '12.00', '11.06', '12.36'], 'Sampai pukul 09.00 mesin A sudah mencetak 1.200 lembar, tersisa 7.800 lembar. Kedua mesin bersama mencetak 3.000 lembar per jam, sehingga perlu 2,6 jam atau 2 jam 36 menit. Target tercapai pukul 11.36. Angka 0,6 jam bukan 6 menit.'],
+    ['hard', 'Sebuah tim aplikasi beranggotakan 3 orang dipilih dari 5 pegawai laki-laki dan 4 pegawai perempuan. Banyak susunan tim yang memuat sedikitnya satu perempuan adalah ...', ['74', '84', '40', '10', '80'], 'Seluruh susunan 3 orang dari 9 orang ada 84. Susunan tanpa perempuan, yaitu memilih 3 dari 5 laki-laki, ada 10. Jadi susunan dengan sedikitnya satu perempuan 84 − 10 = 74. Angka 40 hanya menghitung susunan dengan tepat satu perempuan.'],
+];
